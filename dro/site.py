@@ -304,6 +304,7 @@ def page(decisions: list[dict], upcoming: str | None, waiting: int) -> str:
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="google-site-verification" content="G_kHqV1G_9zZIfX6Bnp8746I9F4PplDgJFm5Tp7bgIU" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f3ec">
