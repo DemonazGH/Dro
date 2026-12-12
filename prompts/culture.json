@@ -1,5 +1,7 @@
 {
   "travel": [
+    ["Your friends leave for the coast in ten minutes. Grab snacks or grab a map?", "grab snacks", "grab a map"],
+    ["The train is an hour late. Make a friend or find a cafe?", "make a friend", "find a cafe"],
     ["Your train ticket includes one free stop. A castle ruin or a seaside pier?", "castle ruin", "seaside pier"],
     ["You have a balcony in a new city. Would you rather overlook a quiet canal or a busy square?", "quiet canal", "busy square"],
     ["Your alarm is set for five on vacation. Worth it for a sunrise hike or a warm croissant?", "sunrise hike", "warm croissant"],
@@ -47,6 +49,8 @@
     ["You're back home with a bag of ticket stubs. Make a collage or keep the bag?", "make a collage", "keep the bag"]
   ],
   "creativity": [
+    ["Your cake collapsed but tastes amazing. Call it pudding or try again?", "call it pudding", "try again"],
+    ["Your logo needs one final touch. More color or more space?", "more color", "more space"],
     ["The first page of a new sketchbook is intimidating. Draw a dot or skip a page?", "draw a dot", "skip a page"],
     ["You've got one free wall to paint. A quiet forest or a city at night?", "quiet forest", "city at night"],
     ["An ink blot lands on your drawing. Turn it into a cloud or a monster?", "a cloud", "a monster"],
@@ -94,6 +98,7 @@
     ["What would you rather find in an old drawer, a lost manuscript or a roll of film?", "lost manuscript", "roll of film"]
   ],
   "play": [
+    ["The last puzzle piece is missing. Draw one or search the sofa?", "draw one", "search the sofa"],
     ["At a board game night, do you teach the rules or bring the snacks?", "teach the rules", "bring the snacks"],
     ["You're one point behind. Play it safe or try a trick shot?", "play it safe", "trick shot"],
     ["What makes a better prize for winning trivia, a tiny trophy or naming the team?", "tiny trophy", "naming the team"],
@@ -141,6 +146,7 @@
     ["The living room floor is lava. Would you rather cross by cushion raft or blanket bridge?", "cushion raft", "blanket bridge"]
   ],
   "rituals": [
+    ["Your family wants a new tradition. Midnight pancakes or sunrise walks?", "midnight pancakes", "sunrise walks"],
     ["The kettle is boiling. Do you pick your favorite mug or the biggest mug?", "favorite mug", "biggest mug"],
     ["Your first bite of a sandwich. Start at the corner or the middle?", "the corner", "the middle"],
     ["The last song on an album ends. Sit in silence or play it again?", "sit in silence", "play it again"],

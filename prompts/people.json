@@ -1,5 +1,9 @@
 {
   "instinct": [
+    ["You both miss the high five. Try again or keep walking?", "try again", "keep walking"],
+    ["Someone compliments your shoes. Say thanks or reveal the price?", "say thanks", "reveal the price"],
+    ["A friend forgot your birthday and brought two cakes. Share both or hide one?", "share both", "hide one"],
+    ["You've got a completely free weekend. Make plans or guard it fiercely?", "make plans", "guard it fiercely"],
     ["Someone tells you a secret. Poker face or a thousand questions?", "poker face", "questions"],
     ["You get a standing ovation. Take a bow or point at the team?", "take a bow", "the team"],
     ["It's your party. Work the room or befriend the cat?", "work the room", "the cat"],
@@ -9,6 +13,8 @@
     ["Someone mistakes you for the boss. Correct them or ask for a bigger banana?", "correct them", "bigger banana"]
   ],
   "friendship": [
+    ["A friend returns your book a year late. Tease them or lend another?", "tease them", "lend another"],
+    ["You teach a friend a new game. Explain first or play a round?", "explain first", "play a round"],
     ["A friend cancels dinner. Relief or disappointment?", "relief", "disappointment"],
     ["Your oldest friend is back in town for an hour. Old hangout or new favorite?", "old hangout", "new favorite"],
     ["A friend starts telling your favorite story. Chime in or enjoy the show?", "chime in", "enjoy the show"],
@@ -103,6 +109,7 @@
     ["The day is done. What's next to the bed, a book or a screen?", "a book", "a screen"]
   ],
   "courage": [
+    ["You're the only one in costume. Own it or borrow a coat?", "own it", "borrow a coat"],
     ["Nobody is dancing yet. Go first or recruit a friend?", "go first", "recruit a friend"],
     ["A karaoke host offers you the mic. Solo or duet?", "solo", "duet"],
     ["You have a question in a packed lecture hall. Raise a hand or ask afterward?", "raise a hand", "ask afterward"],
