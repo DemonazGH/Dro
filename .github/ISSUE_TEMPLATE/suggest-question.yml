@@ -1,0 +1,34 @@
+name: Suggest a question for Dro
+description: Propose two short phrases for a future decision.
+title: "[Question] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dro sees the two labels as pictures and cannot read them. Try a playful dilemma that works in a single line.
+
+        Suggestions are public. Leave out personal information, links and medical, financial or legal advice. A maintainer reviews each idea. For a question to enter the queue, the same option must win at least 16 of 20 test runs.
+  - type: input
+    id: question
+    attributes:
+      label: Question
+      description: One sentence in English, up to 120 characters.
+      placeholder: Merge or rebase?
+    validations:
+      required: true
+  - type: input
+    id: option-a
+    attributes:
+      label: First picture
+      description: A word or two in plain text, up to 24 characters.
+      placeholder: merge
+    validations:
+      required: true
+  - type: input
+    id: option-b
+    attributes:
+      label: Second picture
+      description: A different label in plain text, up to 24 characters.
+      placeholder: rebase
+    validations:
+      required: true

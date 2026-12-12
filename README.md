@@ -1,23 +1,39 @@
 # Dro
 
-Dro is a fruit fly that makes one decision a day.
+**Can you predict which way a simulated fruit fly will turn?**
 
-More exactly: Dro is a simulation of the complete wiring diagram of a male
-fruit fly's nervous system (165,122 neurons, 10.4 million connections). Once
-a day a GitHub Actions job shows it two options, counts which way its
-steering neurons fire, and commits the result to this repository.
+[Play today’s challenge](https://demonazgh.github.io/Dro/) ·
+[Try the archive](https://demonazgh.github.io/Dro/archive/) ·
+[Suggest two options](https://github.com/DemonazGH/Dro/issues/new?template=suggest-question.yml) ·
+[Telegram](https://t.me/dro_flycorp) · [RSS](https://demonazgh.github.io/Dro/feed.xml)
 
-Dro is not conscious, not alive and not an "uploaded" fly. It is a wiring
-diagram with a very simple neuron model on top.
+Dro gets two pictures a day. You can guess the result in your browser,
+compare your score with a simple contrast rule and inspect the actual
+steering spikes. No account or download is required to play.
 
-The daily decisions appear on <https://demonazgh.github.io/Dro/> and in the
-Telegram channel <https://t.me/dro_flycorp>.
+[![Fly Gate — a fruit fly with a job in CI](docs/github-preview.png)](https://demonazgh.github.io/Dro/fly-gate/)
 
-Status on 2026-11-12: the neuron model passes a check against a published
-result and the pictures reach the steering neuron. Of 42 test pairs, 34 gave
-the same winner in at least 16 of 20 runs. In 30 of those 34 the winner is
-the picture with more contrast, a number the rig computes before the brain
-runs. See "Known limitations".
+**Fly Gate** asked for changes to [the pull request that gave it the job](https://github.com/DemonazGH/Dro/pull/1#issuecomment-6839705543).
+The old lines won 24 spikes to 7. Dro can’t read code. It reacts to
+pictures of the diff and posts a joke comment. The action is optional
+and non-blocking by default. [Try Fly Gate](#fly-gate).
+
+## What is Dro?
+
+Dro simulates 165,122 traced neurons and about 10.4 million connections
+from a male fruit fly’s nervous system. Once a day a GitHub Actions job
+shows it two options, counts how often its steering neurons fire and
+commits the result to this repository. Dro is a wiring diagram with a
+simple neuron model. It has no consciousness or understanding of words.
+
+The software computes local contrast before the network runs. In our
+initial test of 42 pairs, 34 gave the same winner in at least 16 of 20
+runs. For 30 of those 34, the winning picture had more contrast.
+
+[How it works](https://demonazgh.github.io/Dro/how-it-works/) ·
+[Contrast vs. the circuit](https://demonazgh.github.io/Dro/contrast/) ·
+[What we got wrong](https://demonazgh.github.io/Dro/what-went-wrong/) ·
+[Known limitations](#known-limitations)
 
 ## Who did what
 
@@ -101,7 +117,10 @@ graph, later runs restore it from the Actions cache. Each run:
 3. Writes the post to `runs/YYYY-MM-DD.md` and shows it on the page of the
    run.
 4. Commits these three files.
-5. Sends the post to the channels that are switched on.
+5. Builds and deploys the site. Verifies that the dated page serves the
+   right run before sending its link, post and disclosure to Telegram.
+   A scheduled attempt that finds an existing log skips these steps.
+   [Delivery checks and recovery](docs/PUBLISHING.md).
 
 ### The post
 
@@ -138,7 +157,8 @@ is too long or contains words such as "conscious", "alive" or "invest".
 Everything below is done in the browser, on the repository's GitHub page.
 
 **Add a question.** Actions, "Add a question", "Run workflow". Give the
-question and two short options. The workflow asks the fly the pair 20 times
+question and two short options or a [batch of up to five](docs/PUBLISHING.md).
+Public suggestions go through maintainer review. The workflow asks the fly the pair 20 times
 with different seeds. If one option wins at least 16 times, the question
 goes to the end of `questions.json` with a sentence on what was measured;
 otherwise it is not added and the run page says why. To remove or reorder
@@ -157,8 +177,9 @@ template. This path has not yet run against the real API.
 
 **Send the latest post again.** Actions, "Send the latest post again",
 "Run workflow". Use it after fixing a secret, when a run asked the fly but
-could not deliver the post. It sends the newest post in `runs/` and asks
-the fly nothing.
+could not deliver the post. Check the channel before confirming the retry.
+Name the run stem to recover an older post or leave it blank for the latest.
+A recorded success blocks repeat delivery.
 
 **Switch something off.** Delete its secret. To pause the whole thing,
 disable the workflow on its page in the Actions tab.
@@ -177,17 +198,33 @@ python -m dro.publish runs/2026-11-13.md # send a post; needs the Telegram varia
 
 ## The website
 
-<https://demonazgh.github.io/Dro/> shows the newest decision, who did what,
-how far the answers can be trusted, every earlier decision, Fly Gate and
-the portraits. `python -m dro.site --out _site` builds it from the run
-logs: one HTML file, one stylesheet, no scripts, nothing to install. The
-"Site" workflow publishes it on GitHub Pages after every daily run and
-after every change to the page.
+The static site builds from the public logs with Python 3.12+ and Pillow.
+No connectome download, tokens or local simulator are needed for a preview.
+
+```bash
+python -m pip install "Pillow>=10.1"
+python -m dro.site --out _site
+python -m http.server 8000 --bind 127.0.0.1 --directory _site
+```
+
+Open <http://127.0.0.1:8000/>. Every run gets a permanent page under
+`decisions/<run-stem>/`, including multiple runs on the same day. The
+archive groups rematches and keeps scores hidden until opened. A daily
+participation streak counts consecutive release days. A win streak counts
+consecutive correct guesses. Ties and skipped questions add no points.
+
+A local script adds guessing, browser-only scores and sharing. No guesses
+are sent to a server. Scores can be cleared with site storage. Without
+scripts the native reveal, explanations, logs and archive still work.
+The build creates [RSS](https://demonazgh.github.io/Dro/feed.xml), a
+[sitemap](https://demonazgh.github.io/Dro/sitemap.xml) and spoiler-free
+sharing images. See [media generation](docs/MEDIA.md) and
+[launch materials](docs/LAUNCH.md).
 
 ## Fly Gate
 
-Fly Gate lets the fly look at pull requests. Add this workflow to any
-repository:
+[See the real comments](https://demonazgh.github.io/Dro/fly-gate/) or
+add this workflow to a repository you maintain.
 
 ```yaml
 name: Fly Gate
@@ -215,15 +252,17 @@ On every pull request, and on every push to it, the action:
    did, and says that this is not a code review.
 
 `v1` is a branch of this repository that is moved forward only to states
-of `main` whose tests pass.
+of `main` whose tests pass. For a fixed release use `DemonazGH/Dro@v1.0.0`.
+For a fully pinned installation replace the version with its commit SHA.
 
 The seed comes from the repository, the pull request number and the head
 commit, so running the job again on the same commit gives the same answer.
-The first run in a repository downloads the wiring diagram (about 1.1 GB)
-and takes about a minute; later runs restore it from the cache.
+On a cache miss the action downloads the wiring diagram (about 1.1 GB)
+and builds the graph. Later runs can reuse a matching cache when available.
 
-By default the action never fails a job. With `enforce: "true"` it fails
-when the fly prefers the old lines:
+By default the verdict cannot fail a job. Setup and runtime errors can
+still fail it. Keep Fly Gate optional in branch protection. Set
+`enforce: "true"` only if you want a preference for the old lines to fail the job.
 
 ```yaml
       - uses: DemonazGH/Dro@v1
@@ -332,9 +371,12 @@ python -m dro.portrait photo.jpg --out portrait.png --name "Grace"
 | `dro/portrait.py` | Portrait through a fly's eyes: a photo in, a poster out |
 | `dro/portrait_bot.py` | Answers photos sent to the Telegram bot with portraits |
 | `dro/telegram.py` | The calls to the Telegram Bot API |
-| `dro/site.py` | Builds the website from the run logs |
+| `dro/site.py`, `dro/pages.py`, `dro/challenge.py` | Static pages, challenges, HTML, RSS and sitemap |
+| `dro/media.py`, `dro/drawing.py` | Share cards, original input renderer and optional captioned video |
+| `dro/delivery.py`, `dro/channel.py` | Page verification, delivery receipts and the manual channel introduction |
+| `dro/add_questions.py` | Reviewed question batches and calibration |
 | `dro/logs.py` | Reads run logs and posts; needs only Python |
-| `web/` | Stylesheet and icon of the website |
+| `web/` | Responsive styling, icons and local challenge script |
 | `dro/gate.py` | Fly Gate: shows the fly a pull request and comments on it |
 | `action.yml` | Fly Gate as a GitHub Action for other repositories |
 | `azure-pipelines/fly-gate.yml` | Fly Gate as the steps of an Azure Pipelines job |
@@ -390,15 +432,15 @@ Read these before trusting an answer from a fly.
   run 20 times, 34 gave the same winner at least 16 times, and in 30 of
   those the winner was the picture with more contrast. The brain passes the
   difference on and sharpens it; it overturns it in about one pair in
-  nine. Every log gives the
-  input rate the rig produced for each option, so this can be checked.
+  nine. The archive excludes ties and the two earliest logs without a
+  contrast prediction when comparing results with this rule.
 - **One pair in five is a coin toss.** Pairs whose pictures have nearly the
   same contrast do not repeat ("ship on Friday / wait until Monday" split 9
   to 9). Such pairs are kept out of the question queue: a question is added
   only after it has been measured.
-- **Measured does not mean certain.** "Call or text?" won 40 of 40 measured
-  runs for "call", and the daily run of 15 November 2026 still came out
-  "text", by one spike.
+- **Measured does not mean certain.** "Call" won 20 of 20 preliminary tests.
+  The daily run of 15 November 2026 picked "text" by one spike. Another
+  20 seeds all gave "call".
 - **Some choices rest on a handful of spikes.** With both eyes driven the
   two sides suppress each other, and seven of the 42 pairs were decided by
   fewer than five spikes in total.

@@ -796,6 +796,35 @@ from a hash, like the daily run's.
   three standard deviations apart will come out the other way now and
   then. The log of that day says what was measured and what happened.
 
+## Question screening (2026-12-12)
+
+We tried ten more pairs with the default settings of `python -m dro.repeat`
+and the same MaleCNS v1.0 graph as the [December 12 log](../runs/2026-12-12.json).
+Each row counts 20 decisions with seeds 10, 20, …, 200 and two
+one-second trials per decision, swapping sides. A tie counts toward the
+20 attempts. One option had to win at least 16 times to qualify.
+
+| A | B | A wins | B wins | Ties | Queued |
+| --- | --- | ---: | ---: | ---: | --- |
+| merge | rebase | 9 | 9 | 2 | No |
+| patch | rebuild | 18 | 0 | 2 | Yes |
+| retry | abort | 20 | 0 | 0 | Yes |
+| stable | latest | 20 | 0 | 0 | Yes |
+| logs | metrics | 20 | 0 | 0 | Yes |
+| staging | production | 20 | 0 | 0 | Yes |
+| coffee | sleep | 17 | 2 | 1 | Yes |
+| inbox | backlog | 20 | 0 | 0 | Yes |
+| cache | compute | 20 | 0 | 0 | Yes |
+| mouse | keyboard | 20 | 0 | 0 | Yes |
+
+We appended nine pairs to [the queue](../questions.json) in screening
+order. In this small batch the first label won the majority for every
+qualifying pair. In six of those pairs it also had higher contrast.
+This makes always guessing the first label a strong baseline for this
+batch. The 42-pair results in experiments 21 and 22 remain a separate
+sample. Daily runs still use a seed derived from the date and question.
+The screening counts never determine the daily result.
+
 ## Open questions and ideas
 
 Done or partly done:

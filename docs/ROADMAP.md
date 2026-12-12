@@ -53,7 +53,7 @@ and the choice depends on the options more than on the seed.
 
 The owner closed this step on 2026-11-12 with the two postponed items left
 open, together with the open questions in `docs/CALIBRATION_NOTES.md`.
-- [ ] Update "Known limitations" in `README.md` to match what is true.
+- [x] Update "Known limitations" in `README.md` with the contrast baseline and its exclusions.
 
 Until this step is done, any public post must say that the rig does the
 early vision and that the winner is usually the picture with more contrast.
@@ -82,7 +82,8 @@ came from an error and must not be presented as the fly's.
       secrets exist.
 - [x] First real Telegram post: sent on 2026-11-12 by the "Send the latest
       post again" workflow, after a first attempt failed on a wrong chat id.
-- [ ] See a post arrive from the scheduled daily run.
+- [x] Confirm a scheduled Telegram delivery in the
+      [12 December run](https://github.com/DemonazGH/Dro/actions/runs/48914553053).
 - [ ] Other channels, one at a time, where the platform allows automated
       posting and the owner has API access.
 
@@ -113,6 +114,11 @@ came from an error and must not be presented as the fly's.
 - [x] A website on GitHub Pages, built from the run logs after every daily
       run (`python -m dro.site`).
 - [x] Owner switches GitHub Pages on; then see the first deployment.
+- [x] Make the daily decision playable and give each result a permanent
+      address. Add a rematch archive, sharing cards, RSS and a sitemap.
+- [x] Accept suggestions through a moderated issue form. Check up to
+      five pairs per workflow and publish only those that repeat.
+- [x] Check the public decision page before sending each new Telegram post.
 
 Also in `docs/CONCEPT.md`: the
 "fly is my boss for 30 days" series, the Telegram pet bot.

@@ -52,6 +52,7 @@ runs:
       env:
         PYTHONPATH: ${{ github.action_path }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
+        FLY_GATE_DEFAULT_TOKEN: ${{ inputs.github-token == github.token }}
         ENFORCE: ${{ inputs.enforce }}
       run: |
         flags=""

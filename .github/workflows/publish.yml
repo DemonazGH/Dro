@@ -1,31 +1,71 @@
 name: Send the latest post again
 
-# Sends the newest post in runs/ to the channels that are switched on,
-# without asking the fly anything. For use after a failed delivery.
+# A daily run supplies its exact stem only after Pages succeeds. Manual
+# recovery can name a missed run even after a newer post has appeared.
 
 on:
+  workflow_call:
+    inputs:
+      generated:
+        type: string
+        required: true
+    secrets:
+      TELEGRAM_BOT_TOKEN:
+        required: false
+      TELEGRAM_CHAT_ID:
+        required: false
   workflow_dispatch:
+    inputs:
+      stem:
+        description: "Run, e.g. 2026-11-12-4. Leave blank for the newest post."
+        type: string
+        required: false
+      retry:
+        description: "I checked Telegram and the previous attempt did not arrive."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  statuses: write
+
+concurrency:
+  group: dro-telegram
+  cancel-in-progress: false
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Send the newest post
-        run: python -m dro.publish --runs runs
+      - name: Check the published page and send once
+        env:
+          GENERATED: ${{ inputs.generated }}
+          STEM: ${{ inputs.stem }}
+          RETRY: ${{ inputs.retry }}
+          GH_TOKEN: ${{ github.token }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        shell: bash
+        run: |
+          flags=(--once)
+          if [[ -n "$GENERATED" ]]; then
+            STEM="$GENERATED"
+          elif [[ "$RETRY" == true ]]; then
+            flags+=(--retry)
+          else
+            echo "::error::Check that the post is missing in Telegram, then tick the confirmation box."
+            exit 1
+          fi
+          python -m dro.publish --stem="$STEM" "${flags[@]}"

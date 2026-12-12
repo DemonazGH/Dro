@@ -152,6 +152,10 @@ def decide(
     record = {
         "question": question,
         "options": {"a": option_a, "b": option_b},
+        "picture_sha256": {
+            side: hashlib.sha256(np.rint(pictures[side] * 255).astype(np.uint8).tobytes()).hexdigest()
+            for side in ("a", "b")
+        },
         "choice": choice,
         "choice_label": labels[choice],
         "steering_spikes_toward": toward,

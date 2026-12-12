@@ -202,5 +202,59 @@
     "a": "ask",
     "b": "search",
     "repeatability": "Measured on 2026-11-12 with python -m dro.repeat: ask won 20 of 20 runs, 37.9 steering spikes against 0.1 on average. search is the picture with more contrast (34.4 Hz of input against 30.4 Hz)."
+  },
+  {
+    "question": "Patch or rebuild?",
+    "a": "patch",
+    "b": "rebuild",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: patch won 18 of 20 runs, 2.0 steering spikes against 0.0 on average. patch is also the picture with more contrast (47.3 Hz of input against 35.7 Hz)."
+  },
+  {
+    "question": "Retry or abort?",
+    "a": "retry",
+    "b": "abort",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: retry won 20 of 20 runs, 14.7 steering spikes against 0.4 on average. abort is the picture with more contrast (46.5 Hz of input against 45.3 Hz)."
+  },
+  {
+    "question": "Stable or latest?",
+    "a": "stable",
+    "b": "latest",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: stable won 20 of 20 runs, 11.2 steering spikes against 3.1 on average. latest is the picture with more contrast (43.0 Hz of input against 41.4 Hz)."
+  },
+  {
+    "question": "Logs or metrics?",
+    "a": "logs",
+    "b": "metrics",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: logs won 20 of 20 runs, 50.6 steering spikes against 0.0 on average. logs is also the picture with more contrast (44.0 Hz of input against 28.7 Hz)."
+  },
+  {
+    "question": "Staging or production?",
+    "a": "staging",
+    "b": "production",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: staging won 20 of 20 runs, 13.9 steering spikes against 0.0 on average. staging is also the picture with more contrast (37.4 Hz of input against 23.8 Hz)."
+  },
+  {
+    "question": "Coffee or sleep?",
+    "a": "coffee",
+    "b": "sleep",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: coffee won 17 of 20 runs, 6.4 steering spikes against 3.0 on average. sleep is the picture with more contrast (46.1 Hz of input against 40.9 Hz)."
+  },
+  {
+    "question": "Inbox or backlog?",
+    "a": "inbox",
+    "b": "backlog",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: inbox won 20 of 20 runs, 46.9 steering spikes against 0.0 on average. inbox is also the picture with more contrast (43.2 Hz of input against 29.3 Hz)."
+  },
+  {
+    "question": "Cache or compute?",
+    "a": "cache",
+    "b": "compute",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: cache won 20 of 20 runs, 17.5 steering spikes against 0.0 on average. cache is also the picture with more contrast (40.0 Hz of input against 24.4 Hz)."
+  },
+  {
+    "question": "Mouse or keyboard?",
+    "a": "mouse",
+    "b": "keyboard",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: mouse won 20 of 20 runs, 6.8 steering spikes against 0.0 on average. mouse is also the picture with more contrast (33.6 Hz of input against 25.9 Hz)."
   }
 ]
