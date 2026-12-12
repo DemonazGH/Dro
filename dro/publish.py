@@ -13,8 +13,8 @@ Telegram: ``TELEGRAM_BOT_TOKEN`` (from @BotFather) and ``TELEGRAM_CHAT_ID``
 (a channel name such as ``@flycorp``, or a numeric chat id). The bot must be
 an administrator of the channel.
 
-Only the post and its footer are sent, never the notes for the editor. The
-activity picture that belongs to the same run is attached if it exists.
+Only the post, its footer and the verified link are sent. Editor notes
+remain in the repository. The workflow adds --once to guard against replays.
 """
 
 from __future__ import annotations
@@ -25,8 +25,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
-from .decide import log_order
-from .draft import post_text
+from .delivery import Receipt, permalink, wait_for_page
+from .logs import log_order, split_post
 from .telegram import (  # noqa: F401 (multipart is re-exported)
     CAPTION_LIMIT,
     TelegramError,
@@ -57,7 +57,7 @@ def hint(error: Exception) -> str:
     if isinstance(error, TelegramError) and error.passing:
         return (
             "The fault was on Telegram's side or on the way to it, and it lasted through every attempt. "
-            'Nothing needs changing: start the workflow "Send the latest post again" a little later.'
+            'Check Telegram first. If the post is missing, use "Send the latest post again" with its run date.'
         )
     return (
         "Check that TELEGRAM_CHAT_ID names the channel (@its_name, or a numeric id that starts "
@@ -65,13 +65,54 @@ def hint(error: Exception) -> str:
     )
 
 
+def linked_post(draft: Path) -> str:
+    """Keep the original disclosure intact, with the permalink just above it."""
+    body, footer = split_post(draft.read_text(encoding="utf-8"))
+    return f"{body}\n\nSee both pictures and challenge a friend\n{permalink(draft.stem)}\n\n{footer}"
+
+
+def deliver(draft: Path, token: str, chat: str, *, once: bool, retry: bool) -> None:
+    text = linked_post(draft)
+    receipt = Receipt(draft) if once else None
+    if receipt and not receipt.ready(retry):
+        print(f"telegram: {draft.stem} already sent")
+        return
+    wait_for_page(draft.stem)
+    photo = draft.with_suffix(".png")
+    # Keep the whole disclosure and link in a single API call. A long caption
+    # otherwise risks sending a photo alone if the second call fails.
+    attach = photo.is_file() and len(text.encode("utf-16-le")) // 2 <= CAPTION_LIMIT
+    if receipt:
+        receipt.mark("pending")
+    try:
+        called = send_telegram(text, photo if attach else None, token, chat)
+    except (RuntimeError, ValueError, OSError):
+        if receipt:
+            receipt.mark("failure")
+        raise
+    if receipt:
+        receipt.mark("success")
+    print(f"telegram: sent ({', '.join(called)})")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Send a post to the channels that are switched on.")
     parser.add_argument("draft", nargs="?", type=Path, help="a post written by python -m dro.draft")
     parser.add_argument("--runs", type=Path, default=Path("runs"), help="where to look for the newest post")
+    parser.add_argument("--stem", help="exact run date including any numeric suffix, e.g. 2026-11-12-4")
+    parser.add_argument("--once", action="store_true", help="check and record delivery on GitHub in the serialized job")
+    parser.add_argument("--retry", action="store_true", help="operator checked a previous attempt did not arrive")
     args = parser.parse_args(argv)
 
     draft = args.draft
+    if args.stem:
+        if draft:
+            parser.error("use either --stem or a draft path")
+        try:
+            permalink(args.stem)
+        except ValueError as error:
+            parser.error(str(error))
+        draft = args.runs / f"{args.stem}.md"
     if draft is None:
         posts = [path for path in args.runs.glob("*.md") if log_order(path)[0]]
         if not posts:
@@ -79,19 +120,19 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         draft = max(posts, key=log_order)
     print(f"post: {draft}")
-    text = post_text(draft.read_text(encoding="utf-8"))
-    photo = draft.with_suffix(".png")
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     if not (token and chat):
         print("telegram: not switched on (TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are not both set)")
         return 0
     try:
-        called = send_telegram(text, photo if photo.exists() else None, token, chat)
-    except RuntimeError as error:
+        deliver(draft, token, chat, once=args.once, retry=args.retry)
+    except TelegramError as error:
         print(f"telegram: failed. {error}", file=sys.stderr)
         print(hint(error), file=sys.stderr)
         return 1
-    print(f"telegram: sent ({', '.join(called)})")
+    except (RuntimeError, ValueError, OSError) as error:
+        print(f"telegram: {error}", file=sys.stderr)
+        return 1
     return 0
 
 

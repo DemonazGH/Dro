@@ -619,8 +619,15 @@ def test_gate_comment_is_created_once_and_updated_afterwards():
     fresh = FakeGitHub([("/issues/7/comments", [{"id": 1, "body": "someone else"}])])
     assert post_comment("https://api", "o/r", 7, "T", MARKER + " new", opener=fresh) == "created"
     assert fresh.requests[-1].get_method() == "POST"
-    again = FakeGitHub([("/issues/comments/5", {}), ("/issues/7/comments", [{"id": 5, "body": MARKER + " old"}])])
-    assert post_comment("https://api", "o/r", 7, "T", MARKER + " new", opener=again) == "updated"
+    previous = MARKER + "\n### Fly Gate: old"
+    bot = "github-actions[bot]"
+    comments = [
+        {"id": 3, "user": {"login": "reader"}, "body": previous},
+        {"id": 4, "user": {"login": bot}, "body": "Quoting " + previous},
+        {"id": 5, "user": {"login": bot}, "body": previous},
+    ]
+    again = FakeGitHub([("/issues/comments/5", {}), ("/issues/7/comments", comments)])
+    assert post_comment("https://api", "o/r", 7, "T", MARKER + " new", opener=again, author=bot) == "updated"
     assert again.requests[-1].get_method() == "PATCH"
     assert again.requests[-1].full_url.endswith("/issues/comments/5")
     assert again.requests[-1].get_header("Authorization") == "Bearer T"
@@ -629,7 +636,7 @@ def test_gate_comment_is_created_once_and_updated_afterwards():
 def test_gate_finds_its_comment_on_a_later_page():
     crowd = [{"id": i, "body": "chatter"} for i in range(100)]
     github = FakeGitHub([("/issues/comments/777", {}),
-                         ("&page=2", [{"id": 777, "body": MARKER + " old"}]),
+                         ("&page=2", [{"id": 777, "body": MARKER + "\n### Fly Gate: old"}]),
                          ("&page=1", crowd)])
     assert post_comment("https://api", "o/r", 7, "T", MARKER + " new", opener=github) == "updated"
     assert [request.get_method() for request in github.requests] == ["GET", "GET", "PATCH"]
@@ -871,7 +878,7 @@ def test_site_is_built_from_the_logs(tmp_path):
     root = site_root(tmp_path)
     numbers = build_site(root, tmp_path / "site")
     assert numbers == {"decisions": 3, "newest": "2026-11-13", "waiting": 1}
-    page = (tmp_path / "site" / "index.html").read_text()
+    page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
     for name in ("style.css", "favicon.svg", "portrait.png", "runs/2026-11-13.png", "runs/2026-11-12.png"):
         assert (tmp_path / "site" / name).exists()
     assert page.index("Newest question?") < page.index('id="archive"')  # the newest decision leads
@@ -882,14 +889,16 @@ def test_site_is_built_from_the_logs(tmp_path):
     assert "Next in the queue: “Cat or dog?”" in page
     assert "<span class=\"figure\">1 of 2</span>" in page  # the fly agreed with the contrast once of twice
     assert 'id="mistakes"' in page and "The first simulator left out one step" in page
-    assert page.count('<li class="card">\n        <h3>') == 5
+    lab = (tmp_path / "site" / "what-went-wrong" / "index.html").read_text(encoding="utf-8")
+    assert lab.count('<li class="card"><h3>') == 5
 
 
-def test_site_escapes_what_comes_from_the_logs_and_has_no_scripts(tmp_path):
+def test_site_escapes_logs_and_loads_only_the_local_challenge_script(tmp_path):
     root = site_root(tmp_path)
     build_site(root, tmp_path / "site")
-    page = (tmp_path / "site" / "index.html").read_text()
-    assert "<script" not in page
+    page = (tmp_path / "site" / "decisions" / "2026-11-12-2" / "index.html").read_text(encoding="utf-8")
+    assert page.count("<script") == 1
+    assert '<script src="../../challenge.js" defer></script>' in page
     assert "&lt;script&gt;alert(1)&lt;/script&gt; or not?" in page
     assert "undecided" in page
 

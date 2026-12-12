@@ -247,7 +247,8 @@ def current_head(api: str, repository: str, number: int, token: str, opener=urll
 
 
 def post_comment(
-    api: str, repository: str, number: int, token: str, body: str, opener=urllib.request.urlopen
+    api: str, repository: str, number: int, token: str, body: str, opener=urllib.request.urlopen,
+    *, author: str | None = None,
 ) -> str:
     """Create the Fly Gate comment, or update the one from an earlier push."""
     page = 1
@@ -256,7 +257,9 @@ def post_comment(
             f"{api}/repos/{repository}/issues/{number}/comments?per_page=100&page={page}", token, opener
         )
         for existing in comments:
-            if MARKER in (existing.get("body") or ""):
+            if author and (existing.get("user") or {}).get("login") != author:
+                continue
+            if (existing.get("body") or "").startswith(f"{MARKER}\n{HEADING} "):
                 _api(
                     f"{api}/repos/{repository}/issues/comments/{existing['id']}",
                     token, opener, "PATCH", {"body": body},
@@ -394,7 +397,12 @@ def main(argv: list[str] | None = None) -> int:
         elif azure:
             print("comment: not posted (needs an Azure Repos pull request and SYSTEM_ACCESSTOKEN)", file=sys.stderr)
         elif number and github_token:
-            print(f"comment: {post_comment(api, repository, number, github_token, body)}", file=sys.stderr)
+            # A reader may quote the verdict or paste the hidden marker.
+            # Custom tokens can belong to a different account.
+            default_token = environment.get("FLY_GATE_DEFAULT_TOKEN", "").lower() == "true"
+            author = "github-actions[bot]" if default_token else None
+            change = post_comment(api, repository, number, github_token, body, author=author)
+            print(f"comment: {change}", file=sys.stderr)
     except urllib.error.HTTPError as error:
         # On GitHub, pull requests from forks get a read-only token. In Azure
         # DevOps the build service may lack the permission. The verdict is

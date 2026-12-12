@@ -16,12 +16,12 @@ Read `README.md` for how the pipeline works, `docs/CONCEPT.md` for the persona
 and the formats, `docs/CALIBRATION_NOTES.md` for what has been tried on
 the model, and `docs/ROADMAP.md` for what to do next.
 
-## Current state (2026-11-12)
+## Project notes (updated 2026-12-12)
 
 - The pipeline runs end to end on the real connectome: build about 25 s
   after download, one decision about 12 s on one CPU core, about 2 GB of
   memory.
-- Fifty-seven tests pass (`python -m pytest -q`).
+- Run `python -m pytest -q` for the offline suite.
 - The repository is public at `DemonazGH/Dro`. Both workflows have run on
   GitHub: "Tests" passes, "Dro decides" took 63 s by hand, including the
   first graph build, and about 50 s on the second run with the graph
@@ -90,8 +90,10 @@ the model, and `docs/ROADMAP.md` for what to do next.
   reached the channel (the website has it). Since 2026-11-23 a call to
   Telegram is tried four times, with pauses of 5, 20 and 60 s, when the
   fault may pass (5xx, 429, no connection). A fault that outlasts them
-  still needs "Send the latest post again", which sends only the newest
-  post.
+  still needs "Send the latest post again". Check the channel first and
+  specify the run stem if it is older than the newest post. The workflow
+  checks the deployed page and a commit-status receipt before any send.
+  See `docs/PUBLISHING.md`.
 - **GitHub's schedule is late but works.** The first scheduled daily run,
   on 2026-11-13 at 06:23 UTC, never started. The daily workflow therefore
   has five attempts a day and a first job that stops a scheduled attempt
@@ -103,8 +105,9 @@ the model, and `docs/ROADMAP.md` for what to do next.
   day before. If a day is missed, start "Dro decides" by hand.
 - **The website** (`dro/site.py`, `web/`) is built from the run logs and
   published on GitHub Pages by the "Site" workflow, at
-  <https://demonazgh.github.io/Dro/>. It is one HTML file with one
-  stylesheet and no scripts. Pages is switched on (source: GitHub
+  <https://demonazgh.github.io/Dro/>. Each log has a permanent challenge and share
+  card. Scores and streaks stay in the browser. Preserve the script-free
+  result reveal and avoid third-party requests. Pages is switched on (source: GitHub
   Actions). The Telegram channel is <https://t.me/dro_flycorp>.
 - A measured pair can still come out the other way: "Call or text?" did on
   2026-11-15 (experiment 24). Do not describe a measured pair as certain.
@@ -112,7 +115,7 @@ the model, and `docs/ROADMAP.md` for what to do next.
   `dro/draft.py`): one true thing about the simulated brain, picked by what
   happened in the run. This is the educational part of the post.
 - The website has a section "What we got wrong" (`MISTAKES` in
-  `dro/site.py`): the errors the checks found, in plain words. Add to it
+  `dro/pages.py`): the errors the checks found, in plain words. Add to it
   when a new error is found, and keep it in step with the calibration
   notes.
 
@@ -120,7 +123,7 @@ the model, and `docs/ROADMAP.md` for what to do next.
 
 ```bash
 pip install -r requirements.txt pytest
-python -m pytest -q                                   # tests, under 1 s, no data needed
+python -m pytest -q                                   # tests, no graph download needed
 python -m dro.graph --raw data/raw --out data/compiled  # one-time build, downloads ~1.1 GB
 python -m dro.decide --graph data/compiled            # next question in questions.json
 python -m dro.decide --date 2026-11-12 --no-raster    # fixed date = fixed seed
@@ -134,7 +137,7 @@ python -m dro.draft --llm                             # same, worded by a langua
 python -m dro.publish runs/2026-11-13.md              # send a post; needs the Telegram variables
 python -m dro.portrait photo.jpg --out portrait.png   # portrait through a fly's eyes
 python -m dro.portrait_bot --peek                     # messages waiting for the bot
-python -m dro.site --out _site                        # build the website; needs only Python
+python -m dro.site --out _site                        # build the website with Python and Pillow
 git diff main... | python -m dro.gate --patch -       # Fly Gate on any diff
 ```
 
@@ -166,23 +169,15 @@ git diff main... | python -m dro.gate --patch -       # Fly Gate on any diff
   installs it only when the key exists.
 - `dro/logs.py`: reading run logs and posts (`log_order`, `run_logs`,
   `next_question`, `post_text`). Standard library only.
-- `dro/site.py`: the website (`load`, `page`, `build`). Standard library
-  only; everything taken from a log is escaped. The figures on how far to
-  trust the answers are constants at the top and must follow the
-  calibration notes. `CHANNEL` holds the address of the Telegram channel.
-- `web/`: `style.css` and `favicon.svg`; `logo.svg` and `logo.png` are the
-  picture of the Telegram channel (a fly's face, eyes made of the site's dots). Colours follow the visitor's light
-  or dark setting. Keep the page free of scripts and of requests to other
-  hosts.
-- `dro/telegram.py`: the calls to the Telegram Bot API. Standard library
-  only and no imports from the project, so it works before the
-  simulation's dependencies are installed.
-- `dro/publish.py`: sends a post to Telegram (`send_telegram`).
-- `dro/portrait.py`: photo to poster (`load_square`, `look`, `save_poster`,
-  `make`). The seed comes from the photo's bytes.
-- `dro/portrait_bot.py`: answers photos in the bot's inbox (`waiting`,
-  `administrators`, `serve`). It imports the simulation only when there is
-  a photo to look at, so `--peek` runs on bare Python.
+- `dro/site.py`, `dro/pages.py` and `dro/challenge.py` build the daily
+  and archived challenge pages, field notes, RSS feed and sitemap. Escape
+  all log-derived text. Keep the contrast test counts aligned with the lab book.
+- `dro/drawing.py` and `dro/media.py` render input tiles and social images.
+  The optional video command is documented in `docs/MEDIA.md`.
+- `web/` contains styles, the fly mark, and the optional local scoring and
+  sharing script. Keep the archive and reveal usable without it.
+- `dro/channel.py` is the separately dispatched channel introduction.
+  Never run its publish operation as part of a daily job.
 - `dro/gate.py`: Fly Gate (`changed_lines`, `look`, `comment`,
   `post_comment` for GitHub, `azure_context` and `post_azure_thread` for
   Azure DevOps). Talks to both APIs with the standard library.
@@ -194,7 +189,7 @@ git diff main... | python -m dro.gate --patch -       # Fly Gate on any diff
   cuts the diff from the merge commit the build checked out and passes it
   to `dro.gate --patch`.
 - `.github/workflows/`: `decide.yml` (daily run), `add-question.yml`
-  (measure a pair and queue it), `publish.yml` (send the newest post again
+  (measure a reviewed batch), `publish.yml` (recover a missing post
   after a failed delivery), `portraits.yml` (look into the bot's inbox),
   `site.yml` (build and publish the website), `fly-gate.yml` (Fly Gate on
   this repository's pull requests), `tests.yml`.

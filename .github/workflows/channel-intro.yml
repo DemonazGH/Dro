@@ -1,0 +1,36 @@
+name: Dro channel introduction
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        description: "Check access, add the website to the original bio, or publish and pin the approved introduction"
+        required: true
+        default: check
+        options:
+          - check
+          - description
+          - publish
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dro-telegram
+  cancel-in-progress: false
+
+jobs:
+  introduction:
+    if: github.ref == 'refs/heads/main' && github.repository == 'DemonazGH/Dro' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the public Dro channel and run the selected operation
+        env:
+          CHANNEL_ACTION: ${{ inputs.operation }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 -m dro.channel

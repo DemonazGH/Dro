@@ -42,3 +42,16 @@ def next_question(queue: list[dict], runs: Path) -> dict:
 def post_text(draft: str) -> str:
     """The part of a draft that is published: the post and its footer."""
     return draft.split(NOTES_MARKER)[0].strip()
+
+
+def split_post(draft: str) -> tuple[str, str]:
+    """Never display a post without its full attribution and simulation disclosure."""
+    body, separator, footer = post_text(draft).rpartition("\n\n")
+    if not (
+        body and separator and footer.startswith("Decided by the fly:")
+        and "\nDone by the rig: " in footer
+        and ("\nWorded " in footer or "\nWritten by the human:" in footer)
+        and footer.endswith("It is not alive and it cannot read.")
+    ):
+        raise ValueError("Missing or incomplete Dro disclosure. Check the draft before sending.")
+    return body, footer

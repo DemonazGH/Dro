@@ -7,24 +7,26 @@ on:
   push:
     branches: [main]
     paths:
-      - "runs/**"
+      - "runs/*.json"
+      - "runs/*.md"
+      - "runs/*.png"
       - "web/**"
       - "dro/site.py"
+      - "dro/pages.py"
+      - "dro/challenge.py"
+      - "dro/drawing.py"
+      - "dro/media.py"
       - "dro/logs.py"
       - "questions.json"
       - "docs/sample-portrait/**"
       - ".github/workflows/site.yml"
-  # The daily run commits with the workflow token, and such commits start no
-  # other workflow, so the site follows the daily run by name instead.
-  workflow_run:
-    workflows: ["Dro decides"]
-    types: [completed]
+  # GITHUB_TOKEN pushes do not trigger another push workflow. Both writers
+  # call us explicitly, only after actually committing a new run or question.
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -32,18 +34,22 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      # The site needs nothing but Python.
+      - name: Install the image renderer
+        run: python -m pip install "Pillow>=10.1"
+
       - name: Build the site
         run: python -m dro.site --out _site
 
@@ -53,6 +59,9 @@ jobs:
 
   deploy:
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:

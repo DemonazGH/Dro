@@ -29,12 +29,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import sparse
 
+from .drawing import CANVAS, IMAGE_SUFFIXES, draw_option
 from .graph import Graph
 
-CANVAS = 96  # side of the square picture an option is drawn on, in pixels
 PATCH = 3  # one eye column sees a patch of this many pixels across
 INPUT_TYPE = "LC10a"  # cell type that receives the picture
-IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
 # An in-between cell is placed on the eye only if at least this many of its
 # input synapses come from cells with eye coordinates.
 MIN_LOCATING_SYNAPSES = 5
@@ -49,33 +48,7 @@ RULE = (
 
 def render(option: str, base_dir: Path = Path(".")) -> np.ndarray:
     """Return a ``CANVAS x CANVAS`` array in [0, 1] for a text or image option."""
-    path = base_dir / option
-    if Path(option).suffix.lower() in IMAGE_SUFFIXES and path.is_file():
-        image = Image.open(path).convert("L").resize((CANVAS, CANVAS), Image.BOX)
-        return np.asarray(image, dtype=np.float32) / 255.0
-
-    image = Image.new("L", (CANVAS, CANVAS), 255)
-    draw = ImageDraw.Draw(image)
-    words = option.split() or [option]
-    # Largest font at which the wrapped text still fits the canvas.
-    for size in range(40, 7, -2):
-        font = ImageFont.load_default(size=size)
-        lines, line = [], ""
-        for word in words:
-            candidate = f"{line} {word}".strip()
-            if draw.textlength(candidate, font=font) <= CANVAS - 4 or not line:
-                line = candidate
-            else:
-                lines.append(line)
-                line = word
-        lines.append(line)
-        text = "\n".join(lines)
-        left, top, right, bottom = draw.multiline_textbbox((0, 0), text, font=font)
-        if right - left <= CANVAS - 4 and bottom - top <= CANVAS - 4:
-            break
-    position = ((CANVAS - (right - left)) / 2 - left, (CANVAS - (bottom - top)) / 2 - top)
-    draw.multiline_text(position, text, fill=0, font=font, align="center")
-    return np.asarray(image, dtype=np.float32) / 255.0
+    return np.asarray(draw_option(option, base_dir), dtype=np.float32) / 255.0
 
 
 def render_lines(lines: list[str], font_size: int = 9) -> np.ndarray:
