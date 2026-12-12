@@ -121,7 +121,8 @@ publishes to Telegram. The automatic refill still works independently.
 The workflow sends only fixed instructions and five distinct local
 themes per request to [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
 via the Responses API. It sets `store` to false, enables no tools and
-caps each response at 1,400 tokens. It skips malformed batches, filters
+caps each response at 1,400 tokens. The model supplies scenes and labels.
+Dro formats each question from those labels, skips invalid entries, filters
 duplicate questions and reversed pairs, and stops on a network or API
 error without retrying. Fewer than 50 questions may pass in a week.
 API usage consumes credits and may incur costs. Billing and usage limits
