@@ -116,6 +116,14 @@ def test_no_usable_openai_drafts_fails_closed(root, ideas):
         brainstorm.assemble_ideas(json.dumps({"ideas": ideas}), root)
 
 
+@pytest.mark.parametrize("cut", [
+    "make friends with", "spread napkins and", "choose excellent h", "act pleasantly non", "borrow a",
+])
+def test_unfinished_answers_stay_out_of_review_files(root, cut):
+    rows = [SCENE | {"a": cut}, SCENE]
+    assert brainstorm.assemble_ideas(json.dumps({"ideas": rows}), root) == [tuple(IDEA)]
+
+
 @pytest.mark.parametrize("reply", [
     openai_reply() | {"status": "incomplete"},
     openai_reply() | {"error": {"message": "never-print-me"}},

@@ -68,12 +68,17 @@ one to three words and at most 18 characters, with no punctuation except
 internal apostrophes or hyphens."""
 
 OPENAI_BRIEF = BRIEF + """
-Return five short scenes, each with two distinct, natural answers.
+Return one concrete, relatable situation per theme with two distinct choices.
+Give the reader a small decision that reveals something about them. Use
+natural English. Prefer a specific detail over a vague description of a theme.
 Write just the setup in scene, starting with A, An, The, You, Your, Dro or FlyCorp.
 Use 5 to 9 words, under 60 characters, no ending punctuation. Use lowercase
-after the first word. Each label must be a lowercase phrase of 1 to 3 short
-words and at most 18 characters. Never put 'or' in a label. Dro adds punctuation.
-Example: {"scene":"A moth needs a lift","a":"share a cab","b":"lend wings"}"""
+after the first word. For a and b, choose matching, complete phrases that
+sound good read aloud as a question. Prefer one or two short words per answer,
+lowercase, maximum three words and 18 characters. If too long, pick a simpler
+idea. Never cut a word short or leave an unfinished phrase. Avoid 'or' in
+labels. Dro adds punctuation. Vary actions, objects and reactions.
+Example: {"scene":"You arrive early at a party","a":"help set up","b":"wait outside"}"""
 
 OPENAI_FORMAT = {
     "type": "json_schema", "name": "dro_questions", "strict": True,
@@ -85,8 +90,9 @@ OPENAI_FORMAT = {
                 "type": "object", "additionalProperties": False, "required": ["scene", "a", "b"],
                 "properties": {
                     "scene": {"type": "string", "pattern": "^(A|An|The|You|Your|Dro|FlyCorp) [a-z][a-z ,'-]*[a-z]$"},
-                    "a": {"type": "string", "pattern": "^[a-z][a-z '-]{0,17}$"},
-                    "b": {"type": "string", "pattern": "^[a-z][a-z '-]{0,17}$"},
+                    # Check length locally. A hard generation cutoff can truncate a word.
+                    "a": {"type": "string", "pattern": "^[a-z][a-z '-]*[a-z]$"},
+                    "b": {"type": "string", "pattern": "^[a-z][a-z '-]*[a-z]$"},
                 },
             },
         }},
@@ -99,6 +105,7 @@ OPENAI_FORMAT = {
 SCENE = re.compile(r"(?:A|An|The|You|Your|Dro|FlyCorp) [a-z][a-z ,'-]*[a-z]")
 WORD = r"[a-z]+(?:['-][a-z]+)*"
 LABEL = re.compile(rf"{WORD}(?: {WORD}){{0,2}}")
+UNFINISHED = {"a", "an", "the", "and", "or", "but", "with", "of", "your", "my", "their", "non"}
 SENSITIVE = re.compile(
     r"\b(?:politic\w*|president\w*|elect\w*|parliament|vot(?:e|ing)|religio\w*|"
     r"war|army|bomb\w*|attack\w*|weapon\w*|violence|terror\w*|disaster\w*|crime\w*|"
@@ -164,6 +171,8 @@ def assemble_ideas(text: str, root: Path) -> list[tuple[str, str, str]]:
             continue
         scene, a, b = item["scene"], item["a"], item["b"]
         if not SCENE.fullmatch(scene) or not all(LABEL.fullmatch(s) and len(s) <= 18 for s in (a, b)):
+            continue
+        if any(len(last) == 1 or last in UNFINISHED for last in (a.split()[-1], b.split()[-1])):
             continue
         title = f"{scene}. {a.capitalize()} or {b}?"
         if len(title) <= 105 and a != b:

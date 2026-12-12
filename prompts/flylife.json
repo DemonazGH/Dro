@@ -47,6 +47,9 @@
     ["The CEO offers a raise. Take a taller desk or a higher floor?", "a taller desk", "a higher floor"]
   ],
   "tiny_world": [
+    ["A fly lands at the opera. Hum along or join the cast?", "hum along", "join the cast"],
+    ["The snail wants a rematch. Start late or race backwards?", "start late", "race backwards"],
+    ["A picnic on the windowsill gets windy. Rescue the crumbs or ride a napkin?", "rescue the crumbs", "ride a napkin"],
     ["You're the size of a fly for a day. Visit a flower shop or a bakery?", "a flower shop", "a bakery"],
     ["A strawberry is your whole island. Explore the coast or the summit?", "the coast", "the summit"],
     ["You live inside a piano. Pick a room near the bass or the high notes?", "the bass", "the high notes"],
@@ -94,6 +97,7 @@
     ["You get a front row seat in a popcorn bowl. Stay for the movie or the snacks?", "the movie", "the snacks"]
   ],
   "imagination": [
+    ["A letter from your future self arrives. Open it or keep the mystery?", "open it", "keep the mystery"],
     ["A library lends out skills for a day. Borrow storytelling or acrobatics?", "storytelling", "acrobatics"],
     ["Your shadow gets a day off. Does it go dancing or fishing?", "dancing", "fishing"],
     ["Which sound would you bottle, laughter or the ocean?", "laughter", "the ocean"],
@@ -141,6 +145,7 @@
     ["A secret door leads into a painting. Pick a busy market or a moonlit path?", "a busy market", "a moonlit path"]
   ],
   "work_style": [
+    ["It's your turn to lead the office singalong. Pick a solo or recruit a choir?", "pick a solo", "recruit a choir"],
     ["A blank notebook lands on your desk. Start with a list or a doodle?", "a list", "a doodle"],
     ["Nobody has a plan yet. Sketch one out or listen first?", "sketch one out", "listen first"],
     ["You finally crack a tricky problem. Tell everyone or savor it?", "tell everyone", "savor it"],
