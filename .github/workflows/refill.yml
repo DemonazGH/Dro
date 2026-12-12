@@ -1,0 +1,188 @@
+name: Refill personality questions
+
+on:
+  # A cheap daily check catches a missed weekly refill or a low reserve.
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: "Show proposed questions only. Untick to measure and queue qualifying pairs."
+        type: boolean
+        default: true
+      offline:
+        description: "Skip the topical slot and select only evergreen questions"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dro-refill
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main' && github.repository == 'DemonazGH/Dro'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      groups: ${{ steps.pick.outputs.groups }}
+      plan: ${{ steps.pick.outputs.plan }}
+      key: ${{ steps.key.outputs.key }}
+      revision: ${{ steps.source.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - id: source
+        run: echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Choose unused pairs and cap the topical slot
+        id: pick
+        env:
+          OFFLINE: ${{ inputs.offline || vars.DRO_TOPICS == 'off' }}
+        shell: bash
+        run: |
+          flags=()
+          if [[ "$OFFLINE" == true ]]; then flags+=(--offline); fi
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then flags+=(--force); fi
+          python -m dro.refill plan "${flags[@]}" | tee "$RUNNER_TEMP/plan.txt"
+          sed 's/^/    /' "$RUNNER_TEMP/plan.txt" >> "$GITHUB_STEP_SUMMARY"
+      - id: key
+        if: steps.pick.outputs.groups != '[]' && !inputs.preview
+        run: echo "key=graph-male-cns-v1.0-${{ hashFiles('dro/graph.py') }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: cache
+        if: steps.key.outputs.key != ''
+        with:
+          path: data/compiled
+          key: ${{ steps.key.outputs.key }}
+      - name: Prepare the shared graph once on a cache miss
+        if: steps.key.outputs.key != '' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          python -m pip install -r requirements.txt
+          python -m dro.graph --raw data/raw --out data/compiled
+
+  screen:
+    needs: plan
+    if: needs.plan.outputs.key != ''
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/compiled
+          key: ${{ needs.plan.outputs.key }}
+          fail-on-cache-miss: true
+      - run: python -m pip install -r requirements.txt
+      - name: Run 20 seeds per pair
+        env:
+          REFILL_PLAN: ${{ needs.plan.outputs.plan }}
+          GROUP: ${{ matrix.group }}
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+        run: python -m dro.refill measure
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screening-${{ matrix.group }}
+          path: data/refill/group-${{ matrix.group }}.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  queue:
+    needs: [plan, screen]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # Keep the long measurements out of the daily writer's critical section.
+    concurrency:
+      group: dro-writes
+      cancel-in-progress: false
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: screening-*
+          merge-multiple: true
+          path: data/refill
+      - name: Recheck the latest queue and all measurements
+        env:
+          REFILL_PLAN: ${{ needs.plan.outputs.plan }}
+        shell: bash
+        run: |
+          python -m dro.refill apply | tee "$RUNNER_TEMP/results.txt"
+          sed 's/^/    /' "$RUNNER_TEMP/results.txt" >> "$GITHUB_STEP_SUMMARY"
+      - name: Save screening history and qualified questions
+        id: commit
+        run: |
+          if ! git diff --quiet -- questions.json; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- questions.json prompts/screened.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Screen personality questions and replenish Dro's queue"
+          git push
+
+  site:
+    needs: queue
+    if: needs.queue.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/site.yml
+
+  brainstorm:
+    needs: plan
+    if: needs.plan.outputs.key != '' && vars.DRO_AI_IDEAS == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt anthropic
+      - name: Draft optional ideas for human review only
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DRO_IDEA_MODEL: ${{ vars.DRO_IDEA_MODEL }}
+        run: python -m dro.brainstorm --out drafts/ideas.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ideas-for-review
+          path: drafts/ideas.json
+          if-no-files-found: error
+          retention-days: 14

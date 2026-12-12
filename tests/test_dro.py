@@ -362,7 +362,7 @@ def test_cli_asks_the_next_question_of_the_queue(tmp_path):
     graph.meta.to_csv(compiled / "neurons.csv", index=False)
     (compiled / "info.json").write_text(json.dumps(graph.info))
     queue = tmp_path / "questions.json"
-    queue.write_text(json.dumps([{"question": "q1", "a": "yes", "b": "no", "repeatability": "r1"},
+    queue.write_text(json.dumps([{"question": "q1", "a": "yes", "b": "no", "repeatability": "r1", "category": "habits"},
                                  {"question": "q2", "a": "cat", "b": "dog"}]))
     arguments = ["--queue", str(queue), "--graph", str(compiled), "--runs", str(tmp_path / "runs")]
     arguments += ["--date", "2026-01-01", "--duration-ms", "100", "--no-raster"]
@@ -370,6 +370,7 @@ def test_cli_asks_the_next_question_of_the_queue(tmp_path):
     first = json.loads((tmp_path / "runs" / "2026-01-01.json").read_text())
     second = json.loads((tmp_path / "runs" / "2026-01-01-2.json").read_text())
     assert (first["question"], first["repeatability"]) == ("q1", "r1")
+    assert first["category"] == "habits" and "category" not in second
     assert second["question"] == "q2" and "repeatability" not in second
 
 
@@ -530,7 +531,8 @@ def test_activity_picture_is_written_for_decided_and_undecided_runs(tmp_path):
     record, results = decide(graph, "q", "yes", "no", seed=3, duration_ms=200.0)
     record = {"date": "2026-01-01", **record}
     save_raster(graph, results, record, tmp_path / "decided.png")
-    record.update(choice="undecided", choice_label=None, steering_spikes_toward={"a": 4, "b": 4})
+    record.update(choice="undecided", choice_label=None, steering_spikes_toward={"a": 4, "b": 4},
+                  question="You have a balcony in a new city. Would you rather overlook a quiet canal or a busy square?")
     save_raster(graph, results, record, tmp_path / "undecided.png")
     for name in ("decided.png", "undecided.png"):
         assert (tmp_path / name).stat().st_size > 10_000

@@ -1,0 +1,102 @@
+{
+  "sport": [
+    ["Your team wins in the last second. Hug a stranger or call home?", "hug a stranger", "call home"],
+    ["The stadium starts a wave. Stand up early or wait your turn?", "stand up early", "wait your turn"],
+    ["You're in last place with ten meters to go. Sprint or take a victory lap?", "sprint", "victory lap"],
+    ["Your hometown team faces the underdog. Cheer for home or back the upset?", "cheer for home", "back the upset"],
+    ["Nobody picked a captain. Volunteer or nominate someone?", "volunteer", "nominate someone"],
+    ["It's a friendly game. Keep score or play for laughs?", "keep score", "play for laughs"],
+    ["You're on the big screen at the stadium. Dance or disappear?", "dance", "disappear"],
+    ["You finally win a trophy. Put it on the mantel or use it as a cereal bowl?", "on the mantel", "cereal bowl"]
+  ],
+  "music": [
+    ["Your song comes on in an elevator. Hum along or give a full performance?", "hum along", "full performance"],
+    ["You get one song to explain yourself. A love song or a comedy number?", "love song", "comedy number"],
+    ["You get to pick your concert seat. Front row alone or back with friends?", "front row alone", "back with friends"],
+    ["Your friend starts a band. Play drums or draw the cover for the first album?", "play drums", "draw the cover"],
+    ["A song reminds you of someone. Send it or keep it private?", "send it", "keep it private"],
+    ["The singer points the microphone at you. Belt it out or pass it on?", "belt it out", "pass it on"],
+    ["Your life needs entrance music. String quartet or one kazoo?", "string quartet", "one kazoo"],
+    ["You get to pick the last song of the night. A slow dance or a singalong?", "slow dance", "singalong"]
+  ],
+  "film": [
+    ["Your life gets a film adaptation. Play yourself or settle for a tree cameo?", "play yourself", "tree cameo"],
+    ["A friend talks through the film. Whisper back or deploy the stare?", "whisper back", "the stare"],
+    ["You can keep one prop from your favorite film. The outfit or the car?", "outfit", "car"],
+    ["You arrive ten minutes into a movie. Ask for help or piece it together?", "ask for help", "piece it together"],
+    ["Your documentary needs a narrator. Your best friend or your worst critic?", "best friend", "worst critic"],
+    ["FlyCorp funds your first movie. A bakery heist or a picnic romance?", "bakery heist", "picnic romance"],
+    ["You could watch a favorite film for the first time again. Alone or with a crowd?", "alone", "with a crowd"],
+    ["The finale makes no sense. Rewatch it or invent an ending of your own?", "rewatch it", "invent an ending"]
+  ],
+  "discovery": [
+    ["You have one minute at the telescope. Study a familiar moon or a nameless star?", "familiar moon", "nameless star"],
+    ["You've spotted an unfamiliar light in the sky. Reach for binoculars or a notebook?", "binoculars", "a notebook"],
+    ["You can ask the universe about the beginning or the ending. Which mystery wins?", "the beginning", "the ending"],
+    ["An experiment works on the first attempt. Celebrate now or try again first?", "celebrate now", "try again"],
+    ["Your spaceship has one window. Point it toward Earth or the unknown?", "earth", "the unknown"],
+    ["Your time capsule fits one object. Your diary or your favorite mug?", "your diary", "favorite mug"],
+    ["You're first on a new moon. Plant a flag or draw a smiley in the dust?", "plant a flag", "draw a smiley"],
+    ["A meteor streaks past. Make a wish or trace its path?", "make a wish", "trace its path"]
+  ],
+  "gadgets": [
+    ["Your phone offers a screen time forecast for next year. Look or decline?", "look", "decline"],
+    ["A robot can take over one chore forever. Laundry or small talk?", "laundry", "small talk"],
+    ["Your smart fridge writes a memoir. Read it or offer cheese for its silence?", "read it", "offer cheese"],
+    ["A new gadget arrives. Read the tiny manual or press the biggest button?", "tiny manual", "biggest button"],
+    ["You can mute one sound forever. Notifications or chewing?", "notifications", "chewing"],
+    ["Your digital twin takes your meetings. Check the notes or enjoy the day?", "check the notes", "enjoy the day"],
+    ["A new app can translate one thing. Birdsong or toddler babble?", "birdsong", "toddler babble"],
+    ["Your keyboard learns your favorite excuse. Delete it or make a shortcut?", "delete it", "make a shortcut"]
+  ],
+  "travel": [
+    ["Your train stops at a village with your name. Get off or take a picture?", "get off", "take a picture"],
+    ["You can teleport once a day. Use it for adventures or the morning commute?", "adventures", "commute"],
+    ["There's a piano at the station. Play one tune or applaud a stranger?", "play one tune", "applaud a stranger"],
+    ["A friend offers you a mystery weekend away. Ask where or pack a bag?", "ask where", "pack a bag"],
+    ["You get a year abroad. Learn one city by heart or explore a dozen countries?", "one city", "dozen countries"],
+    ["The pilot offers a scenic detour. Extra views or an on-time arrival?", "extra views", "on-time arrival"],
+    ["One postcard left. Send it to a friend or your future self?", "a friend", "future self"],
+    ["An old map marks a tiny island. Find it or enjoy the mystery?", "find it", "enjoy the mystery"]
+  ],
+  "books": [
+    ["You find a handwritten note in a secondhand book. Keep it or pass it along?", "keep it", "pass it along"],
+    ["You get a book signed by the author. Real name or childhood nickname?", "real name", "childhood nickname"],
+    ["You can move into one book. A cozy mystery or a space opera?", "cozy mystery", "space opera"],
+    ["You meet your favorite author. Ask a clever question or just say thanks?", "clever question", "say thanks"],
+    ["A bookshop offers you a job. Recommend books or build secret shelves?", "recommend books", "secret shelves"],
+    ["Your childhood diary turns up. Read it tonight or save it for old age?", "read it tonight", "save it"],
+    ["An unfinished story lands on your desk. Finish it or leave a cliffhanger?", "finish it", "cliffhanger"],
+    ["Your autobiography gets one illustration. A map or the family recipe?", "map", "family recipe"]
+  ],
+  "food": [
+    ["Your new sandwich needs a name. Use your surname or a silly pun?", "your surname", "a silly pun"],
+    ["A dinner guest arrives early. Ask for help or pour some tea?", "ask for help", "pour some tea"],
+    ["There's one perfect strawberry. Eat it first or save it for last?", "first", "last"],
+    ["Your cake collapses. Start again or rename it pudding?", "start again", "pudding"],
+    ["You can bring back one childhood flavor. School lunch or birthday cake?", "school lunch", "birthday cake"],
+    ["A recipe calls for 'a little garlic'. Measure it or follow your heart?", "measure it", "follow your heart"],
+    ["Your soup is missing something. Taste it again or ask a friend?", "taste it again", "ask a friend"],
+    ["Your cafe gets famous for one thing. The coffee or the gossip?", "the coffee", "the gossip"]
+  ],
+  "nature": [
+    ["A crow leaves you a shiny button. Keep it or bring a gift tomorrow?", "keep it", "bring a gift"],
+    ["Your garden grows one impossible thing. Singing tulips or glowing pears?", "singing tulips", "glowing pears"],
+    ["A snail crosses your path. Watch quietly or cheer it on?", "watch quietly", "cheer it on"],
+    ["A tree can share one story. Its oldest memory or its funniest memory?", "oldest memory", "funniest memory"],
+    ["You get a week as an animal. A curious otter or a very busy bee?", "otter", "bee"],
+    ["Your balcony becomes a bird cafe. Learn their calls or give them names?", "learn their calls", "give them names"],
+    ["The forest offers a superpower. Night vision or the ability to hear roots growing?", "night vision", "hear roots"],
+    ["You can trade places with a tree for a season. A mountain pine or a city oak?", "mountain pine", "city oak"]
+  ],
+  "art": [
+    ["A gallery wants your portrait. Show your best side or your worst habit?", "best side", "worst habit"],
+    ["An artist offers to paint your mood. Watercolor or neon signs?", "watercolor", "neon signs"],
+    ["Your accidental ink blot wins a prize. Admit it or nod wisely?", "admit it", "nod wisely"],
+    ["The town wants a statue of you. Heroic pose or tying a shoelace?", "heroic pose", "tying a shoelace"],
+    ["The gallery asks you to host opening night. Lead a tour or mingle quietly?", "lead a tour", "mingle quietly"],
+    ["A friend asks for a photograph. Capture their smile or their concentration?", "smile", "concentration"],
+    ["The office needs color. Blue ceiling or gold floor?", "blue ceiling", "gold floor"],
+    ["Your art gets a bad review. Frame the review or paint the critic?", "frame the review", "paint the critic"]
+  ]
+}

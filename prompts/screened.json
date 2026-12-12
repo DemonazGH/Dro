@@ -1,0 +1,79 @@
+[
+  {
+    "category": "instinct",
+    "question": "Someone tells you a secret. Poker face or a thousand questions?",
+    "a": "poker face",
+    "b": "questions",
+    "date": "2026-12-12",
+    "wins_a": 20,
+    "wins_b": 0,
+    "ties": 0,
+    "accepted": true
+  },
+  {
+    "category": "instinct",
+    "question": "You get a standing ovation. Take a bow or point at the team?",
+    "a": "take a bow",
+    "b": "the team",
+    "date": "2026-12-12",
+    "wins_a": 0,
+    "wins_b": 20,
+    "ties": 0,
+    "accepted": true
+  },
+  {
+    "category": "instinct",
+    "question": "It's your party. Work the room or befriend the cat?",
+    "a": "work the room",
+    "b": "the cat",
+    "date": "2026-12-12",
+    "wins_a": 0,
+    "wins_b": 20,
+    "ties": 0,
+    "accepted": true
+  },
+  {
+    "category": "instinct",
+    "question": "Someone waves at you. Wave back or check behind you?",
+    "a": "wave back",
+    "b": "check behind",
+    "date": "2026-12-12",
+    "wins_a": 3,
+    "wins_b": 16,
+    "ties": 1,
+    "accepted": true
+  },
+  {
+    "category": "instinct",
+    "question": "Your joke gets a huge laugh. Quit while ahead or tell another?",
+    "a": "quit",
+    "b": "tell another",
+    "date": "2026-12-12",
+    "wins_a": 20,
+    "wins_b": 0,
+    "ties": 0,
+    "accepted": true
+  },
+  {
+    "category": "instinct",
+    "question": "The elevator goes quiet. Enjoy it or break the silence?",
+    "a": "enjoy it",
+    "b": "break the silence",
+    "date": "2026-12-12",
+    "wins_a": 19,
+    "wins_b": 1,
+    "ties": 0,
+    "accepted": true
+  },
+  {
+    "category": "instinct",
+    "question": "Someone mistakes you for the boss. Correct them or ask for a bigger banana?",
+    "a": "correct them",
+    "b": "bigger banana",
+    "date": "2026-12-12",
+    "wins_a": 0,
+    "wins_b": 20,
+    "ties": 0,
+    "accepted": true
+  }
+]

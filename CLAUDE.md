@@ -51,6 +51,11 @@ the model, and `docs/ROADMAP.md` for what to do next.
   The daily run asks the first entry not asked yet, then starts over with
   the one asked longest ago. The "Add a question" workflow measures a new
   pair and appends it only if one option wins at least 16 of 20 runs.
+  The "Refill personality questions" workflow selects reviewed questions
+  from `prompts/` at most weekly or whenever fewer than 30 remain.
+  Keep the 20-seed screening and its record in `prompts/screened.json`.
+  External headlines and free-form AI drafts must never enter the queue
+  directly. See `docs/PUBLISHING.md`.
 - Every log records `choice_by_input_alone`: what the rig's contrast
   number would have chosen without the brain.
 - The daily run writes the post to `runs/YYYY-MM-DD.md`. The footer comes

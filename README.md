@@ -156,6 +156,15 @@ is too long or contains words such as "conscious", "alive" or "invest".
 
 Everything below is done in the browser, on the repository's GitHub page.
 
+**Automatic refills.** Would you work the room at your own party or
+befriend the cat? Dro has a [bank of personality dilemmas](prompts/)
+about friendship, courage, small habits and life at FlyCorp. The
+[refill workflow](https://github.com/DemonazGH/Dro/actions/workflows/refill.yml)
+checks the unplayed queue daily and normally refills it weekly. It aims
+for 38 unused questions and starts early below 30. Each new pair still
+needs 16 wins in 20 runs. A weekly topical slot uses broad news tags
+to select a reviewed dilemma. See [how questions are chosen](docs/PUBLISHING.md#automatic-refills).
+
 **Add a question.** Actions, "Add a question", "Run workflow". Give the
 question and two short options or a [batch of up to five](docs/PUBLISHING.md).
 Public suggestions go through maintainer review. The workflow asks the fly the pair 20 times
