@@ -3,6 +3,7 @@
 import json
 import sys
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -16,6 +17,7 @@ IDEA = ["A moth needs a lift. Share a cab or lend wings?", "share a cab", "lend 
 @pytest.fixture
 def root(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("DRO_IDEA_MODEL", raising=False)
     monkeypatch.setenv("ANTHROPIC_API_KEY", "never-print-me")
     (tmp_path / "questions.json").write_text(
@@ -36,6 +38,100 @@ def root(tmp_path, monkeypatch):
         '{"question":"Old pair?", "options":{"a":"whistle","b":"hum"}}', encoding="utf-8"
     )
     return tmp_path
+
+
+def openai_reply(**message_fields):
+    message = {
+        "type": "message",
+        "role": "assistant",
+        "status": "completed",
+        "content": [{"type": "output_text", "text": json.dumps([IDEA])}],
+    }
+    return {"status": "completed", "output": [{"type": "reasoning"}, message | message_fields]}
+
+
+@pytest.fixture
+def api(monkeypatch):
+    # Configure both providers to catch unintended attempts to fall back.
+    monkeypatch.setenv("OPENAI_API_KEY", "never-print-me")
+    monkeypatch.setitem(sys.modules, "anthropic", SimpleNamespace(Anthropic=lambda **kw: pytest.fail("SDK")))
+    connect = MagicMock()
+    monkeypatch.setattr(brainstorm, "HTTPSConnection", connect)
+    connection = connect.return_value
+    response = connection.getresponse.return_value.__enter__.return_value
+    response.status = 200
+    response.read.return_value = json.dumps(openai_reply()).encode()
+    return connect, connection, response
+
+
+def test_openai_drafts_one_bounded_batch_and_keeps_queue_untouched(root, api, capsys, monkeypatch):
+    connect, connection, response = api
+    original = (root / "questions.json").read_bytes()
+    monkeypatch.setenv("DRO_IDEA_MODEL", "anthropic-only")
+    monkeypatch.setattr(brainstorm.random, "sample", lambda themes, n: themes[:n])
+    out = root / "drafts/ideas.json"
+    assert brainstorm.main(["--out", str(out)]) == 0
+    connect.assert_called_once_with("api.openai.com", timeout=45)
+    connection.request.assert_called_once()
+    method, path, body, headers = connection.request.call_args.args
+    assert (method, path) == ("POST", "/v1/responses")
+    assert headers == {"Authorization": "Bearer never-print-me", "Content-Type": "application/json"}
+    assert json.loads(body) == {
+        "model": "gpt-5.4-mini",
+        "instructions": brainstorm.INSTRUCTIONS,
+        "input": f"Write one dilemma per theme. Themes: {', '.join(brainstorm.THEMES[:5])}.",
+        "max_output_tokens": 1400,
+        "reasoning": {"effort": "none"},
+        "tools": [],
+        "store": False,
+    }
+    response.read.assert_called_once_with(65537)
+    connection.close.assert_called_once()
+    assert candidates("", "", "", out.read_text(encoding="utf-8")) == [tuple(IDEA)]
+    assert (root / "questions.json").read_bytes() == original
+    logs = str(capsys.readouterr())
+    assert "never-print-me" not in logs and IDEA[0] not in logs
+
+
+@pytest.mark.parametrize("reply", [
+    openai_reply() | {"status": "incomplete"},
+    openai_reply() | {"error": {"message": "never-print-me"}},
+    openai_reply(status="incomplete"),
+    openai_reply(content=[{"type": "refusal", "refusal": "never-print-me"}]),
+    openai_reply(content=[{"type": "output_text", "text": "never-print-me"}]),
+    openai_reply(content=[{"type": "output_text", "text": '[["A test. Run or wait?", "wait", "run"]]'}]),
+    openai_reply() | {"output": openai_reply()["output"] + [{"type": "function_call"}]},
+    openai_reply() | {"output": openai_reply()["output"] * 2},
+    b"never-print-me",
+    b" " * 65537,
+    TimeoutError("never-print-me"),
+])
+def test_invalid_openai_response_never_saves_retries_or_leaks(root, api, capsys, reply):
+    connect, connection, response = api
+    if isinstance(reply, Exception):
+        response.read.side_effect = reply
+    else:
+        response.read.return_value = reply if isinstance(reply, bytes) else json.dumps(reply).encode()
+    assert brainstorm.main(["--out", "batch.json"]) == 1
+    assert not (root / "batch.json").exists()
+    connect.assert_called_once()
+    connection.request.assert_called_once()
+    connection.close.assert_called_once()
+    logs = str(capsys.readouterr())
+    assert "never-print-me" not in logs and IDEA[0] not in logs
+
+
+@pytest.mark.parametrize("status", [302, 401, 429, 503])
+def test_openai_errors_are_not_followed_or_retried(root, api, status, capsys):
+    connect, connection, response = api
+    response.status = status
+    assert brainstorm.main(["--out", "batch.json"]) == 1
+    assert not (root / "batch.json").exists()
+    connect.assert_called_once()
+    connection.request.assert_called_once()
+    response.read.assert_not_called()
+    logs = capsys.readouterr()
+    assert str(status) in logs.err and "never-print-me" not in str(logs)
 
 
 def fake_client(text, *, reason="end_turn", kind="text"):

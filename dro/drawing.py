@@ -7,8 +7,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from .question_text import IMAGE_SUFFIXES
+
 CANVAS = 96  # side of the square picture an option is drawn on, in pixels
-IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp"}
 
 
 def draw_option(option: str, base_dir: Path = Path(".")) -> Image.Image:

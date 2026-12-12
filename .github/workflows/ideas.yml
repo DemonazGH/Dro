@@ -1,0 +1,46 @@
+name: Draft personality questions with OpenAI
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      batches:
+        description: "Number of batches to draft (1 to 10, up to 5 questions each)"
+        type: number
+        default: 1
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dro-openai-ideas
+  cancel-in-progress: false
+
+jobs:
+  ideas:
+    if: >-
+      github.repository == 'DemonazGH/Dro' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.DRO_OPENAI_IDEAS == 'on')
+    environment: dro-ideas
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate and validate question drafts
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DRO_BATCHES: ${{ github.event_name == 'schedule' && '10' || inputs.batches }}
+        run: python -S -m dro.weekly_ideas
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ideas-for-review
+          path: drafts/openai/batch-*.json
+          if-no-files-found: error
+          retention-days: 14
