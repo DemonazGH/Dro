@@ -204,6 +204,13 @@
     "repeatability": "Measured on 2026-11-12 with python -m dro.repeat: ask won 20 of 20 runs, 37.9 steering spikes against 0.1 on average. search is the picture with more contrast (34.4 Hz of input against 30.4 Hz)."
   },
   {
+    "category": "spotlight/sport",
+    "question": "Your team wins in the last second. Hug a stranger or call home?",
+    "a": "hug a stranger",
+    "b": "call home",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: call home won 20 of 20 runs, 130.4 steering spikes against 4.7 on average. call home is also the picture with more contrast (58.5 Hz of input against 40.4 Hz)."
+  },
+  {
     "category": "instinct",
     "question": "Someone tells you a secret. Poker face or a thousand questions?",
     "a": "poker face",
@@ -305,5 +312,152 @@
     "a": "mouse",
     "b": "keyboard",
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: mouse won 20 of 20 runs, 6.8 steering spikes against 0.0 on average. mouse is also the picture with more contrast (33.6 Hz of input against 25.9 Hz)."
+  },
+  {
+    "category": "friendship",
+    "question": "A friend cancels dinner. Relief or disappointment?",
+    "a": "relief",
+    "b": "disappointment",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: relief won 20 of 20 runs, 33.0 steering spikes against 0.0 on average. relief is also the picture with more contrast (50.9 Hz of input against 16.4 Hz)."
+  },
+  {
+    "category": "courage",
+    "question": "Nobody is dancing yet. Go first or recruit a friend?",
+    "a": "go first",
+    "b": "recruit a friend",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: go first won 20 of 20 runs, 220.8 steering spikes against 5.8 on average. go first is also the picture with more contrast (56.0 Hz of input against 44.0 Hz)."
+  },
+  {
+    "category": "values",
+    "question": "An unexpected gift arrives. What matters more, the thought or the timing?",
+    "a": "the thought",
+    "b": "the timing",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: the timing won 20 of 20 runs, 123.2 steering spikes against 12.9 on average. the timing is also the picture with more contrast (55.1 Hz of input against 42.0 Hz)."
+  },
+  {
+    "category": "travel",
+    "question": "Your train ticket includes one free stop. A castle ruin or a seaside pier?",
+    "a": "castle ruin",
+    "b": "seaside pier",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: castle ruin won 20 of 20 runs, 39.5 steering spikes against 11.9 on average. castle ruin is also the picture with more contrast (67.3 Hz of input against 43.9 Hz)."
+  },
+  {
+    "category": "creativity",
+    "question": "What's more fun to invent for a story, the opening line or the final twist?",
+    "a": "opening line",
+    "b": "final twist",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: final twist won 20 of 20 runs, 36.4 steering spikes against 0.3 on average. final twist is also the picture with more contrast (74.8 Hz of input against 41.6 Hz)."
+  },
+  {
+    "category": "play",
+    "question": "At a board game night, do you teach the rules or bring the snacks?",
+    "a": "teach the rules",
+    "b": "bring the snacks",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: bring the snacks won 20 of 20 runs, 102.6 steering spikes against 73.8 on average. teach the rules is the picture with more contrast (51.4 Hz of input against 51.2 Hz)."
+  },
+  {
+    "category": "rituals",
+    "question": "The kettle is boiling. Do you pick your favorite mug or the biggest mug?",
+    "a": "favorite mug",
+    "b": "biggest mug",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: biggest mug won 20 of 20 runs, 48.8 steering spikes against 11.1 on average. biggest mug is also the picture with more contrast (51.5 Hz of input against 46.1 Hz)."
+  },
+  {
+    "category": "flycorp",
+    "question": "The board offers you a corner office. Face the orchard or the city lights?",
+    "a": "orchard",
+    "b": "city lights",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: city lights won 20 of 20 runs, 208.4 steering spikes against 0.0 on average. city lights is also the picture with more contrast (65.5 Hz of input against 28.0 Hz)."
+  },
+  {
+    "category": "tiny_world",
+    "question": "You're the size of a fly for a day. Visit a flower shop or a bakery?",
+    "a": "a flower shop",
+    "b": "a bakery",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: a flower shop won 20 of 20 runs, 95.9 steering spikes against 1.6 on average. a flower shop is also the picture with more contrast (54.2 Hz of input against 34.3 Hz)."
+  },
+  {
+    "category": "imagination",
+    "question": "Which sound would you bottle, laughter or the ocean?",
+    "a": "laughter",
+    "b": "the ocean",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: the ocean won 20 of 20 runs, 155.0 steering spikes against 0.0 on average. the ocean is also the picture with more contrast (52.9 Hz of input against 28.0 Hz)."
+  },
+  {
+    "category": "work_style",
+    "question": "Nobody has a plan yet. Sketch one out or listen first?",
+    "a": "sketch one out",
+    "b": "listen first",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: listen first won 20 of 20 runs, 115.8 steering spikes against 54.3 on average. listen first is also the picture with more contrast (68.2 Hz of input against 51.4 Hz)."
+  },
+  {
+    "category": "friendship",
+    "question": "Your oldest friend is back in town for an hour. Old hangout or new favorite?",
+    "a": "old hangout",
+    "b": "new favorite",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: new favorite won 20 of 20 runs, 21.1 steering spikes against 6.3 on average. new favorite is also the picture with more contrast (38.7 Hz of input against 36.0 Hz)."
+  },
+  {
+    "category": "habits",
+    "question": "The last page of a novel is a cliffhanger. Order the sequel or sit with it?",
+    "a": "order the sequel",
+    "b": "sit with it",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: sit with it won 20 of 20 runs, 123.0 steering spikes against 64.3 on average. sit with it is also the picture with more contrast (53.3 Hz of input against 48.4 Hz)."
+  },
+  {
+    "category": "courage",
+    "question": "You have a question in a packed lecture hall. Raise a hand or ask afterward?",
+    "a": "raise a hand",
+    "b": "ask afterward",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: raise a hand won 20 of 20 runs, 83.7 steering spikes against 0.1 on average. raise a hand is also the picture with more contrast (66.7 Hz of input against 30.9 Hz)."
+  },
+  {
+    "category": "values",
+    "question": "Two job offers land at once. Interesting work or wonderful team?",
+    "a": "interesting work",
+    "b": "wonderful team",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: wonderful team won 18 of 20 runs, 4.2 steering spikes against 1.1 on average. wonderful team is also the picture with more contrast (32.1 Hz of input against 31.9 Hz)."
+  },
+  {
+    "category": "travel",
+    "question": "Your alarm is set for five on vacation. Worth it for a sunrise hike or a warm croissant?",
+    "a": "sunrise hike",
+    "b": "warm croissant",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: sunrise hike won 20 of 20 runs, 19.2 steering spikes against 4.5 on average. sunrise hike is also the picture with more contrast (46.5 Hz of input against 35.6 Hz)."
+  },
+  {
+    "category": "creativity",
+    "question": "An old chair needs a makeover. Restore the wood or paint it purple?",
+    "a": "restore the wood",
+    "b": "paint it purple",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: restore the wood won 20 of 20 runs, 102.5 steering spikes against 35.5 on average. paint it purple is the picture with more contrast (66.4 Hz of input against 54.7 Hz)."
+  },
+  {
+    "category": "rituals",
+    "question": "The last song on an album ends. Sit in silence or play it again?",
+    "a": "sit in silence",
+    "b": "play it again",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: play it again won 20 of 20 runs, 67.9 steering spikes against 51.6 on average. play it again is also the picture with more contrast (75.3 Hz of input against 48.7 Hz)."
+  },
+  {
+    "category": "flycorp",
+    "question": "Your FlyCorp badge has room for one line. A nickname or a job title?",
+    "a": "nickname",
+    "b": "job title",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: job title won 20 of 20 runs, 243.6 steering spikes against 0.0 on average. job title is also the picture with more contrast (63.0 Hz of input against 23.9 Hz)."
+  },
+  {
+    "category": "tiny_world",
+    "question": "The picnic blanket is a map. Follow the stripes or the crumbs?",
+    "a": "the stripes",
+    "b": "the crumbs",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: the stripes won 20 of 20 runs, 68.9 steering spikes against 46.6 on average. the stripes is also the picture with more contrast (47.9 Hz of input against 41.4 Hz)."
+  },
+  {
+    "category": "imagination",
+    "question": "A door in the clouds opens once a year. Step inside or wait and watch?",
+    "a": "step inside",
+    "b": "wait and watch",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: step inside won 20 of 20 runs, 70.7 steering spikes against 57.8 on average. step inside is also the picture with more contrast (60.4 Hz of input against 51.5 Hz)."
   }
 ]
