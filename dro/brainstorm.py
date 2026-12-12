@@ -47,13 +47,14 @@ THEMES = (
     "a work deadline", "a missed high five", "a teammate's big win",
     "a mysterious envelope", "a new family tradition", "a lucky mistake",
 )
-INSTRUCTIONS = """Write original English personality dilemmas for Dro, the fictional
+BRIEF = """Write original English personality dilemmas for Dro, the fictional
 Chief Fruit Officer of FlyCorp. Use dry humor and everyday moments that let a
 reader see themselves in either answer. Make both options appealing. Vary which
 comes first. Never choose a winner or imply a fly understands the words.
 
 Use only fictional, timeless, all-ages situations. No real people, names, brands,
-locations, current events, advice, sensitive subjects, links or personal data.
+locations, current events, advice, sensitive subjects, links or personal data."""
+INSTRUCTIONS = BRIEF + """
 Return only a JSON array with one to five triples of strings. Each triple is a
 question followed by its two labels in order. Example of the format only:
 [["Your picnic turns into a party. Join in or slip away?", "join in", "slip away"]]
@@ -65,6 +66,32 @@ space. Then write the first label with its initial capitalized, the word or,
 the second label and a question mark. Each separate label must be lowercase,
 one to three words and at most 18 characters, with no punctuation except
 internal apostrophes or hyphens."""
+
+OPENAI_BRIEF = BRIEF + """
+Return five short scenes, each with two distinct, natural answers.
+Write just the setup in scene, starting with A, An, The, You, Your, Dro or FlyCorp.
+Use 5 to 9 words, under 60 characters, no ending punctuation. Use lowercase
+after the first word. Each label must be a lowercase phrase of 1 to 3 short
+words and at most 18 characters. Never put 'or' in a label. Dro adds punctuation.
+Example: {"scene":"A moth needs a lift","a":"share a cab","b":"lend wings"}"""
+
+OPENAI_FORMAT = {
+    "type": "json_schema", "name": "dro_questions", "strict": True,
+    "schema": {
+        "type": "object", "additionalProperties": False, "required": ["ideas"],
+        "properties": {"ideas": {
+            "type": "array", "minItems": 1, "maxItems": 5,
+            "items": {
+                "type": "object", "additionalProperties": False, "required": ["scene", "a", "b"],
+                "properties": {
+                    "scene": {"type": "string", "pattern": "^(A|An|The|You|Your|Dro|FlyCorp) [a-z][a-z ,'-]*[a-z]$"},
+                    "a": {"type": "string", "pattern": "^[a-z][a-z '-]{0,17}$"},
+                    "b": {"type": "string", "pattern": "^[a-z][a-z '-]{0,17}$"},
+                },
+            },
+        }},
+    },
+}
 
 # Restrict the entire response, including the scene. The fixed format also
 # excludes URLs, markup, mentions, numbers and most proper names. These checks
@@ -82,7 +109,7 @@ SENSITIVE = re.compile(
 )
 
 
-def review_batch(text: str, root: Path) -> list[tuple[str, str, str]]:
+def review_batch(text: str, root: Path, *, skip_invalid=False) -> list[tuple[str, str, str]]:
     """Reject malformed or inappropriate batches and skip familiar pairs."""
     _, _, _, seen, titles = inventory(root)
     for idea in catalog(root):
@@ -100,6 +127,8 @@ def review_batch(text: str, root: Path) -> list[tuple[str, str, str]]:
             or SENSITIVE.search(question.casefold())
             or any(word in question.casefold() for word in FORBIDDEN)
         ):
+            if skip_invalid:
+                continue
             raise ValueError("An idea failed review checks.")
         if key not in seen and title not in titles:
             result.append((question, a, b))
@@ -116,11 +145,38 @@ def theme_prompt(themes=None) -> str:
     return f"Write one dilemma per theme. Themes: {subjects}."
 
 
+class RejectedBatch(ValueError):
+    """The API completed the request but its suggestions did not pass review checks."""
+
+
+def assemble_ideas(text: str, root: Path) -> list[tuple[str, str, str]]:
+    """Compose the visible question directly from its two validated picture labels."""
+    data = json.loads(text)
+    if not isinstance(data, dict) or set(data) != {"ideas"}:
+        raise ValueError("Expected an ideas object.")
+    items = data["ideas"]
+    if not isinstance(items, list) or not 1 <= len(items) <= 5:
+        raise ValueError("Expected one to five ideas.")
+    rows = []
+    for item in items:
+        if (not isinstance(item, dict) or set(item) != {"scene", "a", "b"}
+                or not all(isinstance(s, str) for s in item.values())):
+            continue
+        scene, a, b = item["scene"], item["a"], item["b"]
+        if not SCENE.fullmatch(scene) or not all(LABEL.fullmatch(s) and len(s) <= 18 for s in (a, b)):
+            continue
+        title = f"{scene}. {a.capitalize()} or {b}?"
+        if len(title) <= 105 and a != b:
+            rows.append([title, a, b])
+    return review_batch(json.dumps(rows), root, skip_invalid=True)
+
+
 def openai_ideas(key: str, root: Path, *, themes=None) -> list[tuple[str, str, str]]:
     """Make one bounded request to a fixed host, without following redirects."""
     body = json.dumps({
         "model": "gpt-5.4-mini",
-        "instructions": INSTRUCTIONS,
+        "instructions": OPENAI_BRIEF,
+        "text": {"format": OPENAI_FORMAT},
         "input": theme_prompt(themes),
         "max_output_tokens": 1400,
         "reasoning": {"effort": "none"},
@@ -151,13 +207,9 @@ def openai_ideas(key: str, root: Path, *, themes=None) -> list[tuple[str, str, s
     if content.get("type") != "output_text" or not isinstance(content.get("text"), str):
         raise ValueError("Expected one text response.")
     try:
-        return review_batch(content["text"], root)
+        return assemble_ideas(content["text"], root)
     except ValueError as exc:
         raise RejectedBatch("No usable question batch.") from exc
-
-
-class RejectedBatch(ValueError):
-    """The API completed the request but its suggestions did not pass review checks."""
 
 
 def brainstorm(client, root: Path) -> list[tuple[str, str, str]]:

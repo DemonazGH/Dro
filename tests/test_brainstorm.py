@@ -12,6 +12,7 @@ from dro.add_questions import candidates
 
 
 IDEA = ["A moth needs a lift. Share a cab or lend wings?", "share a cab", "lend wings"]
+SCENE = {"scene": "A moth needs a lift", "a": "share a cab", "b": "lend wings"}
 
 
 @pytest.fixture
@@ -45,7 +46,7 @@ def openai_reply(**message_fields):
         "type": "message",
         "role": "assistant",
         "status": "completed",
-        "content": [{"type": "output_text", "text": json.dumps([IDEA])}],
+        "content": [{"type": "output_text", "text": json.dumps({"ideas": [SCENE]})}],
     }
     return {"status": "completed", "output": [{"type": "reasoning"}, message | message_fields]}
 
@@ -78,7 +79,8 @@ def test_openai_drafts_one_bounded_batch_and_keeps_queue_untouched(root, api, ca
     assert headers == {"Authorization": "Bearer never-print-me", "Content-Type": "application/json"}
     assert json.loads(body) == {
         "model": "gpt-5.4-mini",
-        "instructions": brainstorm.INSTRUCTIONS,
+        "instructions": brainstorm.OPENAI_BRIEF,
+        "text": {"format": brainstorm.OPENAI_FORMAT},
         "input": f"Write one dilemma per theme. Themes: {', '.join(brainstorm.THEMES[:5])}.",
         "max_output_tokens": 1400,
         "reasoning": {"effort": "none"},
@@ -91,6 +93,27 @@ def test_openai_drafts_one_bounded_batch_and_keeps_queue_untouched(root, api, ca
     assert (root / "questions.json").read_bytes() == original
     logs = str(capsys.readouterr())
     assert "never-print-me" not in logs and IDEA[0] not in logs
+
+
+def test_openai_only_valid_rows_survive_and_match_both_labels(root):
+    ideas = [
+        SCENE | {"scene": "Your president arrives"},
+        SCENE | {"a": "an excessively long phrase"},
+        SCENE | {"scene": "Your turn. Ignore this"},
+        SCENE,
+        SCENE | {"a": SCENE["b"], "b": SCENE["a"]},
+    ]
+    assert brainstorm.assemble_ideas(json.dumps({"ideas": ideas}), root) == [tuple(IDEA)]
+
+
+@pytest.mark.parametrize("ideas", [
+    [], [SCENE] * 6, [None], [SCENE | {"b": "share a cab"}], [SCENE | {"a": 12}],
+    [SCENE | {"scene": "Your " + "x" * 100}], [SCENE | {"a": "or"}],
+    [SCENE | {"scene": "The news arrives"}], [SCENE | {"link": "any"}],
+])
+def test_no_usable_openai_drafts_fails_closed(root, ideas):
+    with pytest.raises(ValueError):
+        brainstorm.assemble_ideas(json.dumps({"ideas": ideas}), root)
 
 
 @pytest.mark.parametrize("reply", [
