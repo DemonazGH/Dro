@@ -459,5 +459,23 @@
     "a": "step inside",
     "b": "wait and watch",
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: step inside won 20 of 20 runs, 70.7 steering spikes against 57.8 on average. step inside is also the picture with more contrast (60.4 Hz of input against 51.5 Hz)."
+  },
+  {
+    "question": "A lucky mistake wins applause. Admit the mix-up or enjoy the glory?",
+    "a": "admit the mix-up",
+    "b": "enjoy the glory",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: enjoy the glory won 20 of 20 runs, 124.1 steering spikes against 76.4 on average. admit the mix-up is the picture with more contrast (51.3 Hz of input against 50.2 Hz)."
+  },
+  {
+    "question": "You choose a seat on the bus. Claim the window or take the aisle?",
+    "a": "claim the window",
+    "b": "take the aisle",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: take the aisle won 20 of 20 runs, 109.8 steering spikes against 71.2 on average. take the aisle is also the picture with more contrast (47.9 Hz of input against 43.3 Hz)."
+  },
+  {
+    "question": "The stage lights make you wobble. Step forward now or wait for courage?",
+    "a": "step forward now",
+    "b": "wait for courage",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: step forward now won 20 of 20 runs, 58.4 steering spikes against 1.8 on average. step forward now is also the picture with more contrast (60.3 Hz of input against 46.5 Hz)."
   }
 ]
