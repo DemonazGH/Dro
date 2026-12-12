@@ -84,7 +84,7 @@ def _card(logo: Image.Image, section: str, title: str, invitation: str,
     draw.text((width - 64, 76), stamp, font=_font("mono", 25), fill=MUTED, anchor="rm")
     for y in (139, height - 122):
         draw.line((64, y, width - 64, y), fill=LINE, width=2)
-    _headline(draw, title, (64, 179, width - 495, height - 340), max_lines=2)
+    _headline(draw, title, (64, 179, width - 495, height - 340), max_lines=4 if len(title) > 40 else 2)
     _headline(draw, invitation, (64, height - 106, width - 128, 80),
               face="body", size=37, color=AMBER, max_lines=1)
     return card

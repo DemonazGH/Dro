@@ -77,6 +77,23 @@ UNDECIDED = (
     "choose between two things, it keeps walking straight. I recommend the same.",
 )
 
+# Keep the reader's dilemma first. The reader can disagree with both Dro
+# and the contrast rule. Category names are never treated as news claims.
+PERSONAL = (
+    '{question}\n\nI went with “{winner}”. The vote was {won} steering spikes to {lost}. '
+    'I can’t read either option. You can. Does that change the answer?',
+    '{question}\n\n“{winner}” won by {won} spikes to {lost}. I’ve asked the board for a second opinion. '
+    'The board is a banana. What would you pick?',
+    '{question}\n\nMy steering neurons picked “{winner}”, {won} to {lost}. '
+    'You get to use your entire life experience. Same answer?',
+    '{question}\n\nI turned toward “{winner}”. {won} steering spikes against {lost}. '
+    'Now give me your first instinct, before your inner committee gets involved.',
+    '{question}\n\n“{winner}”, {won} steering spikes to {lost}. '
+    'I get two seconds of simulated time. How long did you need?',
+    '{question}\n\nThe result at FlyCorp was {won} to {lost} for “{winner}”. '
+    'I saw two pictures. You saw a dilemma. Which way did you go?',
+)
+
 SYSTEM_PROMPT = """\
 You write short social posts in the voice of Dro S. Melanogaster, Chief Fruit \
 Officer at FlyCorp: a self-assured corporate guru who is, in fact, a simulated \
@@ -112,6 +129,7 @@ def facts(record: dict) -> dict:
     decided = choice in other
     return {
         "question": record["question"],
+        "category": record.get("category"),
         "decided": decided,
         "winner": options[choice] if decided else None,
         "loser": options[other[choice]] if decided else None,
@@ -134,6 +152,8 @@ def facts(record: dict) -> dict:
 def template_post(known: dict) -> str:
     """A post from the fixed templates. The seed picks which one."""
     templates = DECIDED if known["decided"] else UNDECIDED
+    if known["decided"] and known.get("category"):
+        templates = PERSONAL
     return templates[known["seed"] % len(templates)].format(**known)
 
 

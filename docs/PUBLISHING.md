@@ -28,6 +28,89 @@ either order. A measured pair joins `questions.json` only if one option
 wins at least 16 times. The workflow summary lists the outcomes. A change
 to the queue refreshes the site without contacting Telegram.
 
+## Automatic refills
+
+The [refill workflow](../.github/workflows/refill.yml) has a daily check
+at 02:41 UTC. Count unplayed pairs by comparing the queue with the logs.
+Below 30, plan a batch immediately. Otherwise wait at least seven days
+from the last screening. At 38 or more, skip the feeds, simulation and
+commit. These are targets. Schedules can slip and some pairs fail.
+
+The starting bank contains 547 evergreen questions across 13 themes
+and 80 topical questions. Each line in a category is a reviewed triple
+of question, first picture and second picture. Add more lines in
+[people](../prompts/people.json), [culture](../prompts/culture.json),
+[life at FlyCorp](../prompts/flylife.json) or [topical
+questions](../prompts/spotlight.json). Keep the wording playful,
+specific and suitable for all ages. Both choices should be plausible.
+Keep the question under 106 characters and each answer to three words
+and 18 characters or fewer. Tests check format and duplicates.
+
+The planner prefers less represented themes and alternates which label
+is shorter when possible. This helps vary the two pictures without
+choosing a seed or rewriting an outcome. It checks both orders of the
+labels against the queue, past runs and [screening history](../prompts/screened.json).
+It includes about 25% extra candidates to allow for rejections, capped
+at 24 pairs per refill. Every qualifying pair stays in the queue, so
+the reserve can occasionally exceed 38.
+
+Up to six workers each handle a group of up to four pairs. Each pair
+uses the original 20 decisions with seeds 10 through 200 in steps of
+10. The workflow retains raw results as artifacts for 14 days. The final
+job checks the plan against the latest bank, validates the twenty
+results and records the totals for both accepted and rejected pairs.
+One label must win at least 16 times. Ties still use a trial.
+The daily result is computed separately with its original date and
+question seed. The regular job still chooses a rematch if the queue
+ever runs dry.
+
+Use **Actions → Refill personality questions → Run workflow** on
+`main` to see a preview. Leave **preview** ticked for a plan without
+measurements, API calls to an AI service or writes. Untick it to
+screen a batch. A manual run bypasses the week between batches and
+respects the upper target. An accepted batch refreshes Pages. Refills
+never send messages or ask an extra daily question.
+
+For a local preview using only the standard library, run
+`python -m dro.refill --offline`. Leave out `--offline` to include topics.
+
+### Topical questions
+
+At most one topical candidate every seven days can come from tags on
+the Guardian's [World](https://www.theguardian.com/world/rss) and
+[International](https://www.theguardian.com/international/rss) feeds.
+The planner only counts a [small list of categories](../dro/topics.py)
+in the first 30 entries per feed dated within the previous 48 hours.
+This is a sample from one publisher. It cannot measure global popularity.
+Only broad themes such as sport, music or space select a question.
+Headlines, story text, people, links and arbitrary tags stay out of the
+question, the AI prompt, the site and Telegram.
+
+For example, sport might suggest “Your team wins in the last second.
+Hug a stranger or call home?” A qualifying topical question follows the
+already announced next question. A pending topical question prevents
+another from being added. Stale, unreadable or irrelevant feeds leave
+the slot available for an evergreen question. To disable topic selection,
+set the repository variable `DRO_TOPICS` to `off` or tick **offline** on
+a manual run.
+
+### Optional AI drafts
+
+The automatic queue uses the reviewed files without a paid API. For
+additional ideas, set the Actions variable `DRO_AI_IDEAS` to `on` and
+configure the optional Anthropic key. An actual refill then requests up to
+five original dilemmas with a separate read-only job. API charges may
+apply. The same `ANTHROPIC_API_KEY` also enables optional wording of the
+daily post. Set `DRO_IDEA_MODEL` to override the default for ideas only.
+
+Review the **ideas-for-review** artifact, remove anything unsuitable,
+and paste a chosen batch into **Add a question**. The language model has
+no queue access and receives only fixed instructions and theme names.
+Drafts are public workflow artifacts in this public repository. Keep
+private material out. The same utility is available locally with the
+optional `anthropic` package and
+`python -m dro.brainstorm --out drafts/ideas.json`.
+
 ## What goes out automatically
 
 Keep GitHub Pages configured with **GitHub Actions** as the source.

@@ -204,10 +204,24 @@
     "repeatability": "Measured on 2026-11-12 with python -m dro.repeat: ask won 20 of 20 runs, 37.9 steering spikes against 0.1 on average. search is the picture with more contrast (34.4 Hz of input against 30.4 Hz)."
   },
   {
+    "category": "instinct",
+    "question": "Someone tells you a secret. Poker face or a thousand questions?",
+    "a": "poker face",
+    "b": "questions",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: poker face won 20 of 20 runs, 120.0 steering spikes against 0.0 on average. poker face is also the picture with more contrast (66.7 Hz of input against 26.4 Hz)."
+  },
+  {
     "question": "Patch or rebuild?",
     "a": "patch",
     "b": "rebuild",
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: patch won 18 of 20 runs, 2.0 steering spikes against 0.0 on average. patch is also the picture with more contrast (47.3 Hz of input against 35.7 Hz)."
+  },
+  {
+    "category": "instinct",
+    "question": "You get a standing ovation. Take a bow or point at the team?",
+    "a": "take a bow",
+    "b": "the team",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: the team won 20 of 20 runs, 110.0 steering spikes against 40.8 on average. take a bow is the picture with more contrast (67.0 Hz of input against 60.1 Hz)."
   },
   {
     "question": "Retry or abort?",
@@ -216,10 +230,24 @@
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: retry won 20 of 20 runs, 14.7 steering spikes against 0.4 on average. abort is the picture with more contrast (46.5 Hz of input against 45.3 Hz)."
   },
   {
+    "category": "instinct",
+    "question": "It's your party. Work the room or befriend the cat?",
+    "a": "work the room",
+    "b": "the cat",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: the cat won 20 of 20 runs, 135.6 steering spikes against 63.0 on average. the cat is also the picture with more contrast (51.9 Hz of input against 48.1 Hz)."
+  },
+  {
     "question": "Stable or latest?",
     "a": "stable",
     "b": "latest",
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: stable won 20 of 20 runs, 11.2 steering spikes against 3.1 on average. latest is the picture with more contrast (43.0 Hz of input against 41.4 Hz)."
+  },
+  {
+    "category": "instinct",
+    "question": "Someone waves at you. Wave back or check behind you?",
+    "a": "wave back",
+    "b": "check behind",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: check behind won 16 of 20 runs, 30.1 steering spikes against 25.8 on average. wave back is the picture with more contrast (73.3 Hz of input against 53.6 Hz)."
   },
   {
     "question": "Logs or metrics?",
@@ -228,16 +256,37 @@
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: logs won 20 of 20 runs, 50.6 steering spikes against 0.0 on average. logs is also the picture with more contrast (44.0 Hz of input against 28.7 Hz)."
   },
   {
+    "category": "instinct",
+    "question": "Your joke gets a huge laugh. Quit while ahead or tell another?",
+    "a": "quit",
+    "b": "tell another",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: quit won 20 of 20 runs, 41.5 steering spikes against 6.5 on average. quit is also the picture with more contrast (38.4 Hz of input against 37.2 Hz)."
+  },
+  {
     "question": "Staging or production?",
     "a": "staging",
     "b": "production",
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: staging won 20 of 20 runs, 13.9 steering spikes against 0.0 on average. staging is also the picture with more contrast (37.4 Hz of input against 23.8 Hz)."
   },
   {
+    "category": "instinct",
+    "question": "The elevator goes quiet. Enjoy it or break the silence?",
+    "a": "enjoy it",
+    "b": "break the silence",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: enjoy it won 19 of 20 runs, 51.4 steering spikes against 39.8 on average. enjoy it is also the picture with more contrast (58.5 Hz of input against 51.8 Hz)."
+  },
+  {
     "question": "Coffee or sleep?",
     "a": "coffee",
     "b": "sleep",
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: coffee won 17 of 20 runs, 6.4 steering spikes against 3.0 on average. sleep is the picture with more contrast (46.1 Hz of input against 40.9 Hz)."
+  },
+  {
+    "category": "instinct",
+    "question": "Someone mistakes you for the boss. Correct them or ask for a bigger banana?",
+    "a": "correct them",
+    "b": "bigger banana",
+    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: bigger banana won 20 of 20 runs, 65.0 steering spikes against 16.6 on average. bigger banana is also the picture with more contrast (54.8 Hz of input against 54.2 Hz)."
   },
   {
     "question": "Inbox or backlog?",

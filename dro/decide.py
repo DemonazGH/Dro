@@ -303,9 +303,12 @@ def save_raster(graph: Graph, results: list, record: dict, path: Path) -> None:
             f'turned towards "{record["choice_label"]}": '
             f"{toward[record['choice']]} steering spikes against {toward[other]}"
         )
-    figure.suptitle(
+    heading = figure.suptitle(
         f"Dro, {record['date']}: {record['question']}", color="#f2f2f2", fontsize=13, x=0.02, ha="left", y=0.975
     )
+    renderer = figure.canvas.get_renderer()
+    while heading.get_fontsize() > 7 and heading.get_window_extent(renderer).width > figure.bbox.width * 0.96:
+        heading.set_fontsize(heading.get_fontsize() - 0.5)
     figure.text(0.02, 0.915, verdict, color=AMBER, fontsize=10.5, ha="left")
     figure.text(
         0.98, 0.012,
@@ -352,9 +355,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     record = {"date": date, **record, "runtime_s": round(time.time() - started, 1)}
     # What is already known about how often this pair gives the same winner.
-    # Written by a human into the question file and passed on unchanged.
-    if "repeatability" in spec:
-        record["repeatability"] = spec["repeatability"]
+    # Keep editorial provenance separate from the seed and the decision.
+    for field in ("repeatability", "category"):
+        if field in spec:
+            record[field] = spec[field]
 
     args.runs.mkdir(parents=True, exist_ok=True)
     stem = date
