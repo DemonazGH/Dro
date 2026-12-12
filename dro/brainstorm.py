@@ -2,6 +2,8 @@
 
     python -m dro.brainstorm --out drafts/ideas.json
 
+Set OPENAI_API_KEY for one Responses API call. If unset, ANTHROPIC_API_KEY
+selects the optional Anthropic SDK. A failed request never calls a second provider.
 Read and edit the file before pasting it into the Add a question workflow.
 The usual 20-run check still applies to every approved idea.
 """
@@ -14,10 +16,12 @@ import os
 import random
 import re
 import sys
+from contextlib import closing
+from http.client import HTTPSConnection
 from pathlib import Path
 
-from .add_questions import candidates
 from .draft import DEFAULT_MODEL, FORBIDDEN
+from .question_text import candidates
 from .refill import catalog, inventory, normalize, pair
 
 
@@ -26,6 +30,22 @@ THEMES = (
     "a delicious mistake", "a new colleague", "a rainy afternoon", "a first impression",
     "stage fright", "a curious shortcut", "an office tradition", "a shared hobby",
     "an unexpected compliment", "a fruit fly's commute", "a matchbox-sized adventure",
+    "sharing the last bite", "the quiet table at a noisy party", "a friendly rivalry",
+    "a well-meaning prank", "an office talent show", "choosing a seat on the bus",
+    "a lost umbrella", "a new neighbor", "an unplanned detour", "an old photograph",
+    "teaching a friend a game", "the final puzzle piece", "an awkward silence",
+    "a morning ritual", "a pet with strong opinions", "singing in public",
+    "a small reunion", "a borrowed book", "a perfectly timed joke",
+    "a message in a bottle", "an improvised picnic", "a kitchen experiment",
+    "a handmade gift", "unexpected applause", "a race with a snail",
+    "a forgotten birthday", "leading a team", "a shortcut across the desk",
+    "a choice of superpowers", "a secret hobby", "a late train",
+    "a neighbor's garden", "a shared playlist", "an overpacked suitcase",
+    "saying sorry", "finishing a project", "a lucky charm", "a fly at the opera",
+    "cheering up a friend", "a weekend with no plans", "an empty dance floor",
+    "a spontaneous road trip", "a costume party", "a tiny design decision",
+    "a work deadline", "a missed high five", "a teammate's big win",
+    "a mysterious envelope", "a new family tradition", "a lucky mistake",
 )
 INSTRUCTIONS = """Write original English personality dilemmas for Dro, the fictional
 Chief Fruit Officer of FlyCorp. Use dry humor and everyday moments that let a
@@ -90,14 +110,63 @@ def review_batch(text: str, root: Path) -> list[tuple[str, str, str]]:
     return result
 
 
-def brainstorm(client, root: Path) -> list[tuple[str, str, str]]:
+def theme_prompt(themes=None) -> str:
     """Only the fixed prompt and five local theme names go to the model."""
-    subjects = ", ".join(random.sample(THEMES, 5))
+    subjects = ", ".join(random.sample(THEMES, 5) if themes is None else themes)
+    return f"Write one dilemma per theme. Themes: {subjects}."
+
+
+def openai_ideas(key: str, root: Path, *, themes=None) -> list[tuple[str, str, str]]:
+    """Make one bounded request to a fixed host, without following redirects."""
+    body = json.dumps({
+        "model": "gpt-5.4-mini",
+        "instructions": INSTRUCTIONS,
+        "input": theme_prompt(themes),
+        "max_output_tokens": 1400,
+        "reasoning": {"effort": "none"},
+        "tools": [],
+        "store": False,
+    })
+    headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    with closing(HTTPSConnection("api.openai.com", timeout=45)) as connection:
+        connection.request("POST", "/v1/responses", body, headers)
+        with connection.getresponse() as response:
+            if response.status != 200:
+                # The error body may echo credentials or untrusted text.
+                print(f"OpenAI request failed (HTTP {response.status}).", file=sys.stderr)
+                raise ValueError("No API response available.")
+            data = response.read(65537)
+    if len(data) > 65536:
+        raise ValueError("Response too large.")
+    reply = json.loads(data)
+    if reply.get("status") != "completed" or reply.get("error"):
+        raise ValueError("Incomplete response.")
+    # Reasoning items can precede the assistant message. Reject tool calls,
+    # refusals, multiple messages and partial output, even alongside valid text.
+    message, = [item for item in reply["output"] if item.get("type") != "reasoning"]
+    if (message.get("type") != "message" or message.get("role") != "assistant"
+            or message.get("status") != "completed"):
+        raise ValueError("Expected a complete assistant message.")
+    content, = message["content"]
+    if content.get("type") != "output_text" or not isinstance(content.get("text"), str):
+        raise ValueError("Expected one text response.")
+    try:
+        return review_batch(content["text"], root)
+    except ValueError as exc:
+        raise RejectedBatch("No usable question batch.") from exc
+
+
+class RejectedBatch(ValueError):
+    """The API completed the request but its suggestions did not pass review checks."""
+
+
+def brainstorm(client, root: Path) -> list[tuple[str, str, str]]:
+    """Draft with the optional Anthropic client."""
     reply = client.messages.create(
         model=os.getenv("DRO_IDEA_MODEL", "").strip() or DEFAULT_MODEL,
         max_tokens=1024,
         system=INSTRUCTIONS,
-        messages=[{"role": "user", "content": f"Write one dilemma per theme. Themes: {subjects}."}],
+        messages=[{"role": "user", "content": theme_prompt()}],
     )
     if reply.stop_reason != "end_turn" or len(reply.content) != 1 or reply.content[0].type != "text":
         raise ValueError("Expected one complete text response.")
@@ -112,17 +181,21 @@ def main(argv: list[str] | None = None) -> int:
             or any(out.resolve().is_relative_to(Path(p).resolve()) for p in ("prompts", "runs"))):
         print("Choose a new JSON file outside the question queue.", file=sys.stderr)
         return 2
-    if not os.getenv("ANTHROPIC_API_KEY"):
+    openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+    if not openai_key and not os.getenv("ANTHROPIC_API_KEY"):
         print("No API key configured. Skipping optional idea generation.", file=sys.stderr)
         return 2
     try:
-        import anthropic
+        if openai_key:
+            rows = openai_ideas(openai_key, Path("."))
+        else:
+            import anthropic
 
-        client = anthropic.Anthropic(timeout=45.0, max_retries=0)
-        rows = brainstorm(client, Path("."))
+            client = anthropic.Anthropic(timeout=45.0, max_retries=0)
+            rows = brainstorm(client, Path("."))
     except Exception:
-        # SDK exceptions can contain request details or untrusted model text.
-        print("No review batch produced. Check the optional SDK, API access and response format.", file=sys.stderr)
+        # Exceptions can contain request details or untrusted model text.
+        print("No review batch produced. Check API access and response format.", file=sys.stderr)
         return 1
     try:
         out.parent.mkdir(parents=True, exist_ok=True)

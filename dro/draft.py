@@ -32,7 +32,6 @@ import json
 import sys
 from pathlib import Path
 
-from .decide import input_by_option
 from .logs import NOTES_MARKER, SHOWS, log_order, post_text  # noqa: F401 (post_text is used by other modules)
 
 DEFAULT_MODEL = "claude-opus-5-5"
@@ -125,6 +124,8 @@ def facts(record: dict) -> dict:
     if "choice_by_input_alone" in record:
         input_rate, by_input = record["input_rate_hz"], record["choice_by_input_alone"]
     else:  # logs written before these fields existed
+        from .decide import input_by_option
+
         input_rate, by_input = input_by_option(record["trials"])
     decided = choice in other
     return {

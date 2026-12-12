@@ -96,20 +96,44 @@ a manual run.
 
 ### Optional AI drafts
 
-The automatic queue uses the reviewed files without a paid API. For
-additional ideas, set the Actions variable `DRO_AI_IDEAS` to `on` and
-configure the optional Anthropic key. An actual refill then requests up to
-five original dilemmas with a separate read-only job. API charges may
-apply. The same `ANTHROPIC_API_KEY` also enables optional wording of the
-daily post. Set `DRO_IDEA_MODEL` to override the default for ideas only.
+The [OpenAI workflow](../.github/workflows/ideas.yml) can draft new
+personality questions even when the queue is full. It has read-only
+repository access. It never writes to the bank, chooses a winner or
+publishes to Telegram. The automatic refill still works independently.
 
-Review the **ideas-for-review** artifact, remove anything unsuitable,
-and paste a chosen batch into **Add a question**. The language model has
-no queue access and receives only fixed instructions and theme names.
-Drafts are public workflow artifacts in this public repository. Keep
-private material out. The same utility is available locally with the
-optional `anthropic` package and
-`python -m dro.brainstorm --out drafts/ideas.json`.
+1. In GitHub Settings → Environments, restrict `dro-ideas` to the
+   `main` branch. Store a dedicated project key as the environment
+   secret `OPENAI_API_KEY`. Limit it to Responses write access and
+   set a small monthly key limit. Only the drafting step uses it.
+2. In Actions → **Draft personality questions with OpenAI**, choose
+   **Run workflow** on `main`. The default makes one request for up
+   to five drafts. Set the repository variable `DRO_OPENAI_IDEAS` to
+   `on` for up to ten requests every Monday at 05:23 UTC. Set it to
+   `off` to pause the schedule. Manual runs remain available.
+3. Read the run summary or download **ideas-for-review** within 14 days.
+   The drafts are public. Keep personal information out. Copy approved
+   rows as an array of up to five triples into the **batch** field in
+   [Add a question](../.github/workflows/add-question.yml). Review for
+   humor, clear alternatives and suitability. The usual 16 wins in
+   20 trials are still required. To keep ideas for later, add reviewed
+   rows to the relevant bank file instead.
+
+The workflow sends only fixed instructions and five distinct local
+themes per request to [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
+via the Responses API. It sets `store` to false, enables no tools and
+caps each response at 1,400 tokens. It skips malformed batches, filters
+duplicate questions and reversed pairs, and stops on a network or API
+error without retrying. Fewer than 50 questions may pass in a week.
+API usage consumes credits and may incur costs. Billing and usage limits
+belong to the API organization.
+
+To try a single batch locally, set `OPENAI_API_KEY` in the environment
+and run `python -m dro.brainstorm --out drafts/ideas.json` with a new
+file name. With only `ANTHROPIC_API_KEY` and the optional `anthropic`
+package, this command uses Anthropic. A failed OpenAI call never
+switches providers. The separate refill option `DRO_AI_IDEAS=on`
+uses Anthropic for one batch during an actual refill. Its optional
+`DRO_IDEA_MODEL` override applies only to Anthropic ideas.
 
 ## What goes out automatically
 

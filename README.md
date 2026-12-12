@@ -165,6 +165,12 @@ for 38 unused questions and starts early below 30. Each new pair still
 needs 16 wins in 20 runs. A weekly topical slot uses broad news tags
 to select a reviewed dilemma. See [how questions are chosen](docs/PUBLISHING.md#automatic-refills).
 
+**Draft new questions.** The [OpenAI workflow](.github/workflows/ideas.yml)
+can suggest up to 50 personality questions a week. A maintainer reviews
+the suggestions and chooses which pairs to measure. See the
+[setup and review steps](docs/PUBLISHING.md#optional-ai-drafts).
+The daily challenge and automatic refill also run without an API key.
+
 **Add a question.** Actions, "Add a question", "Run workflow". Give the
 question and two short options or a [batch of up to five](docs/PUBLISHING.md).
 Public suggestions go through maintainer review. The workflow asks the fly the pair 20 times
