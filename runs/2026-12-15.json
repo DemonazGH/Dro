@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-15",
+  "question": "Someone tells you a secret. Poker face or a thousand questions?",
+  "options": {
+    "a": "poker face",
+    "b": "questions"
+  },
+  "picture_sha256": {
+    "a": "39f8259efaad01a29cc25cbe104e4ee7135daf5c9855e98dcb3d06f25833ef3c",
+    "b": "1d906179246a370a4073f9d50d9edae0168a0d0d05dee675246e2863fd09366c"
+  },
+  "choice": "a",
+  "choice_label": "poker face",
+  "steering_spikes_toward": {
+    "a": 114,
+    "b": 0
+  },
+  "input_rate_hz": {
+    "a": 66.7,
+    "b": 26.4
+  },
+  "choice_by_input_alone": "a",
+  "mood": {
+    "reward_rate_hz": 0.0,
+    "punish_rate_hz": 0.0
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "left_eye": "a",
+      "right_eye": "b",
+      "input_rate_hz_left": 66.5,
+      "input_rate_hz_right": 27.0,
+      "steering_spikes_left": 58,
+      "steering_spikes_right": 0,
+      "neurons_active": 427,
+      "spikes": 22523
+    },
+    {
+      "trial": 2,
+      "left_eye": "b",
+      "right_eye": "a",
+      "input_rate_hz_left": 25.8,
+      "input_rate_hz_right": 66.9,
+      "steering_spikes_left": 0,
+      "steering_spikes_right": 56,
+      "neurons_active": 457,
+      "spikes": 23176
+    }
+  ],
+  "total_spikes": 45699,
+  "seed": 3806464767,
+  "duration_ms_per_trial": 1000.0,
+  "max_input_rate_hz": 150.0,
+  "steering_types": [
+    "DNa02"
+  ],
+  "input": {
+    "cell_type": "LC10a",
+    "cells_left": 135,
+    "cells_right": 140,
+    "rule": "rate = max rate x local contrast, where local contrast is the standard deviation of picture brightness over the eye columns that feed the cell, weighted by synapse count and divided by 0.5"
+  },
+  "model": {
+    "dt_ms": 0.1,
+    "v_rest_mv": -52.0,
+    "v_threshold_mv": -45.0,
+    "tau_membrane_ms": 20.0,
+    "tau_synapse_ms": 5.0,
+    "refractory_ms": 2.2,
+    "delay_ms": 1.8,
+    "w_synapse_mv": 0.1,
+    "input_weight": 250.0
+  },
+  "graph": {
+    "release": "male-cns-v1.0",
+    "neurons": 165122,
+    "connections": 10402660,
+    "min_synapses": 3,
+    "nt_sign": {
+      "acetylcholine": 1,
+      "gaba": -1,
+      "glutamate": -1,
+      "histamine": -1,
+      "dopamine": 0,
+      "serotonin": 0,
+      "octopamine": 0,
+      "unclear": 1
+    },
+    "source_sha256": {
+      "annotations": "2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2",
+      "neurotransmitters": "95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621",
+      "weights": "e35da783d1c686b2b58b3b87cd6a403ae43bfcfba8bff28e08ef752c1a56afc1"
+    }
+  },
+  "who_did_what": {
+    "fly": "where each input cell looks, how its firing spreads and competes between the two sides, which side the steering neuron fired on, and so the choice",
+    "rig": "the question, the options, drawing them as pictures, the early vision (turning picture contrast into firing of the input cells), the rule that reads a turn as a choice"
+  },
+  "attribution": "Connectome: MaleCNS v1.0, FlyEM Project Team at HHMI Janelia, Cambridge Connectomics Group and Google Research, CC BY 4.0 (Berg et al., Cell 2026). Neuron model: Shiu et al., Nature 2024.",
+  "dro_version": "0.1.0",
+  "runtime_s": 9.8,
+  "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: poker face won 20 of 20 runs, 120.0 steering spikes against 0.0 on average. poker face is also the picture with more contrast (66.7 Hz of input against 26.4 Hz).",
+  "category": "instinct",
+  "raster": "2026-12-15.png"
+}
