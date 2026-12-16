@@ -62,6 +62,9 @@ jobs:
           flags=(--once)
           if [[ -n "$GENERATED" ]]; then
             STEM="$GENERATED"
+            if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+              flags+=(--scheduled)
+            fi
           elif [[ "$RETRY" == true ]]; then
             flags+=(--retry)
           else

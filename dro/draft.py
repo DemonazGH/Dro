@@ -32,7 +32,7 @@ import json
 import sys
 from pathlib import Path
 
-from .logs import NOTES_MARKER, SHOWS, count, log_order, post_text  # noqa: F401 (post_text is used by other modules)
+from .logs import NOTES_MARKER, SHOWS, SMALL_MARGIN, count, log_order, post_text  # noqa: F401 (post_text is re-exported)
 
 DEFAULT_MODEL = "claude-opus-5-5"
 # A post from the language model is thrown away if it contains any of these:
@@ -42,8 +42,6 @@ FORBIDDEN = (
     "diagnos", "medication", "lawsuit", "legal advice",
 )
 MAX_WORDS = 130
-# A gap smaller than this many spikes is treated as noise (experiment 24).
-SMALL_MARGIN = 5
 # Of the pairs that repeat, how many go against the contrast (experiments 21 and 22).
 AGAINST_CONTRAST = "4 of 34"
 

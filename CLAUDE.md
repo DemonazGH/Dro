@@ -16,12 +16,12 @@ Read `README.md` for how the pipeline works, `docs/CONCEPT.md` for the persona
 and the formats, `docs/CALIBRATION_NOTES.md` for what has been tried on
 the model, and `docs/ROADMAP.md` for what to do next.
 
-## Project notes (updated 2026-12-12)
+## Project notes (updated 2026-12-16)
 
 - The pipeline runs end to end on the real connectome: build about 25 s
   after download, one decision about 12 s on one CPU core, about 2 GB of
   memory.
-- Run `python -m pytest -q` for the offline suite.
+- Run `python -m pytest -q tests` for the offline suite.
 - The repository is public at `DemonazGH/Dro`. Both workflows have run on
   GitHub: "Tests" passes, "Dro decides" took 63 s by hand, including the
   first graph build, and about 50 s on the second run with the graph
@@ -50,7 +50,10 @@ the model, and `docs/ROADMAP.md` for what to do next.
   with `dro.repeat` and carries the result in its `repeatability` field.
   The daily run asks the first entry not asked yet, then starts over with
   the one asked longest ago. The "Add a question" workflow measures a new
-  pair and appends it only if one option wins at least 16 of 20 runs.
+  pair and appends it only if one option wins at least 16 of 20 runs,
+  including at least 11 wins by five or more steering spikes. The same
+  rule applies to automatic refills and `dro.repeat --add-to`. Keep
+  `repeat.repeats` as the original 80% repeatability measure.
   The "Refill personality questions" workflow selects reviewed questions
   from `prompts/` at most weekly or whenever fewer than 30 remain.
   Keep the 20-seed screening and its record in `prompts/screened.json`.
@@ -98,6 +101,8 @@ the model, and `docs/ROADMAP.md` for what to do next.
   still needs "Send the latest post again". Check the channel first and
   specify the run stem if it is older than the newest post. The workflow
   checks the deployed page and a commit-status receipt before any send.
+  If Pages or publication fails after a daily commit, the workflow opens
+  a public issue assigned to the owner. Never include logs or secrets.
   See `docs/PUBLISHING.md`.
 - **GitHub's schedule is late but works.** The first scheduled daily run,
   on 2026-11-13 at 06:23 UTC, never started. The daily workflow therefore
@@ -108,8 +113,12 @@ the model, and `docs/ROADMAP.md` for what to do next.
   to 12 hours after its slot: the post went out between 14:45 and 18:30
   UTC, and the one of 2026-11-17 at 00:53 UTC, from the last attempt of the
   day before. From 2026-12-13 to 2026-12-16 that became the rule: the post
-  went out between 00:20 and 02:30 UTC, from the last attempt of the day
-  before. If a day is missed, start "Dro decides" by hand.
+  went out between 00:20 and 02:30 UTC. Scheduled attempts now skip
+  before 06:00 UTC and check the UTC day again before each Telegram
+  request. Manual starts bypass the time window. To recover today's
+  missing post, first check whether today's log exists. For a committed
+  post use "Send the latest post again" after checking the channel.
+  If there is no log, start "Dro decides" by hand.
 - **The website** (`dro/site.py`, `web/`) is built from the run logs and
   published on GitHub Pages by the "Site" workflow, at
   <https://demonazgh.github.io/Dro/>. Each log has a permanent challenge and share
@@ -192,6 +201,8 @@ git diff main... | python -m dro.gate --patch -       # Fly Gate on any diff
   only and no imports from the project, so it works before the
   simulation's dependencies are installed.
 - `dro/publish.py`: sends a post to Telegram (`send_telegram`, `deliver`).
+  `dro/daily.py` checks the UTC window and reports a failed daily
+  publication in a GitHub issue assigned to the owner.
   `dro/delivery.py` checks that the decision's page is live and keeps a
   receipt of each delivery as a commit status, so a post is sent at most
   once.

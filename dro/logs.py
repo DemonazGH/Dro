@@ -12,6 +12,8 @@ from pathlib import Path
 
 NOTES_MARKER = "--- notes for the editor, not part of the post ---"
 SHOWS = "What this shows:"  # starts the line of a post that says what the run shows
+# Screening and the post both treat smaller gaps as noise (experiment 24).
+SMALL_MARGIN = 5
 
 
 def log_order(path: Path) -> tuple:

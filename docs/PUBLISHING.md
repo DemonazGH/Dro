@@ -24,9 +24,18 @@ fields blank and paste a JSON array into **batch** instead. For example,
 Each batch accepts one to five triples. Keep questions to 120 characters
 and labels to 24 characters. Use plain text. The workflow loads the graph
 once and tests each new pair with 20 seeds. It skips duplicate pairs in
-either order. A measured pair joins `questions.json` only if one option
-wins at least 16 times. The workflow summary lists the outcomes. A change
-to the queue refreshes the site without contacting Telegram.
+either order. A measured pair joins `questions.json` only if the same
+option wins at least 16 times and leads by at least five steering spikes
+in at least 11 of the 20 trials. Ties count toward the 20 trials. A
+large win by the other option never helps the winner pass. The workflow
+summary lists the outcomes. A change to the queue refreshes the site
+without contacting Telegram.
+
+The first threshold measures repeatability. The second is an editorial
+choice. It asks for a majority of trials outside the small margin the
+post describes as noise. Averages can hide many narrow wins. Neither
+threshold predicts the outcome of an individual daily run. The same
+checks apply to `python -m dro.repeat --add-to`, which requires 20 trials.
 
 ## Automatic refills
 
@@ -58,8 +67,12 @@ Up to six workers each handle a group of up to four pairs. Each pair
 uses the original 20 decisions with seeds 10 through 200 in steps of
 10. The workflow retains raw results as artifacts for 14 days. The final
 job checks the plan against the latest bank, validates the twenty
-results and records the totals for both accepted and rejected pairs.
-One label must win at least 16 times. Ties still use a trial.
+results and applies [both checks](#measure-approved-suggestions). New
+screening records include wins, ties and the counts of wins by at least
+five spikes for each option (`clear_wins_a` and `clear_wins_b`).
+The history also retains the original measurements for the two pairs
+deferred on 2026-12-16. Their spike arrays follow seed order from 10 to
+200. Deferred pairs stay out of automatic refills.
 The daily result is computed separately with its original date and
 question seed. The regular job still chooses a rematch if the queue
 ever runs dry.
@@ -114,9 +127,9 @@ publishes to Telegram. The automatic refill still works independently.
    The drafts are public. Keep personal information out. Copy approved
    rows as an array of up to five triples into the **batch** field in
    [Add a question](../.github/workflows/add-question.yml). Review for
-   humor, clear alternatives and suitability. The usual 16 wins in
-   20 trials are still required. To keep ideas for later, add reviewed
-   rows to the relevant bank file instead.
+   humor, clear alternatives and suitability. The same
+   [screening rules](#measure-approved-suggestions) apply. To keep ideas
+   for later, add reviewed rows to the relevant bank file instead.
 
 The workflow sends only fixed instructions and five distinct local
 themes per request to [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini)
@@ -139,10 +152,16 @@ uses Anthropic for one batch during an actual refill. Its optional
 ## What goes out automatically
 
 Keep GitHub Pages configured with **GitHub Actions** as the source.
-The [daily job](../.github/workflows/decide.yml) still has five scheduled
-attempts. A scheduled attempt that finds today's log exits before the
-simulation, deployment and Telegram jobs. A manual **Dro decides** run
-asks a new question, even if an earlier run exists that day.
+The [daily job](../.github/workflows/decide.yml) has five scheduled
+attempts. It checks the current UTC time on the runner. Before 06:00 UTC
+or when today's log already exists, it skips the simulation, deployment
+and Telegram jobs. A late start cannot reserve tomorrow's question.
+The selected date stays fixed through graph setup and simulation. After
+Pages verification, every scheduled Telegram request, including a retry,
+must start on that same UTC date from 06:00 onward. If deployment or a
+retry delay crosses midnight, check the issue and the channel before
+recovering the original post manually. A manual **Dro decides** run asks a
+new question at any hour, even if an earlier run exists that day.
 
 1. Commit the new log, activity plot and post together. Multiple runs on
    the same date keep their own suffixes, for example `2026-11-12-4`.
@@ -165,6 +184,21 @@ The simulation and measurement jobs can write repository contents.
 The reusable site build has read access, and only its deploy job needs
 `pages: write` and `id-token: write`. The publisher has `contents: read`
 and `statuses: write`. It uses the workflow's built-in GitHub token.
+
+## Delivery alerts
+
+If the daily workflow commits a decision and then the site or publisher
+job fails, a separate job opens a **public GitHub issue** assigned to the
+repository owner. It links to the Actions run, names the exact decision
+and explains how to check it. Only this job needs `issues: write`. It
+has no Telegram credentials and uses the built-in GitHub token. The
+repository must have Issues enabled and the owner must be assignable.
+
+An open alert from the Actions bot for that decision prevents a second
+issue. Check the channel before retrying and close the issue after
+confirming delivery. Scheduled skips, disabled Telegram delivery and
+temporary errors resolved by the existing retries do not open issues.
+GitHub notification settings control whether an assignment also sends email.
 
 ## Recover a missing post
 

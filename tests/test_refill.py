@@ -28,8 +28,8 @@ def workspace(tmp_path):
 
 def rows(wins=16):
     return [
-        dict(seed=n * 10, choice="a" if n <= wins else "b", toward_a=int(n <= wins),
-             toward_b=int(n > wins), input_a=28.1, input_b=35.4, by_input="b")
+        dict(seed=n * 10, choice="a" if n <= wins else "b", toward_a=5 if n <= wins else 0,
+             toward_b=0 if n <= wins else 5, input_a=28.1, input_b=35.4, by_input="b")
         for n in range(1, 21)
     ]
 
@@ -83,6 +83,29 @@ def test_plan_balances_categories_ignores_played_and_rejected(workspace):
     assert plan[0] not in later and plan[1] not in later
     assert len(refill.read(workspace / refill.QUEUE)) == 1
     assert not refill.read(workspace / refill.HISTORY)[0]["accepted"]
+
+
+def test_refill_requires_a_majority_of_clear_wins_for_the_same_label(workspace):
+    plan = refill.propose(workspace, NOW, news=False)
+    # A won 16 times. Neither B's four large wins nor A's outlier can help A.
+    narrow = rows(16)
+    narrow[0]["toward_a"] = 200
+    for row in narrow[10:16]:
+        row["toward_a"] = 4
+    # B won 16 times, exactly 11 by five spikes. Four ties count as trials.
+    strong = rows(0)
+    for row in strong[11:16]:
+        row["toward_b"] = 4
+    for row in strong[16:]:
+        row.update(choice="undecided", toward_b=0)
+
+    assert refill.apply(workspace, [(plan[0], narrow), (plan[1], strong)], NOW.date()) == 1
+    queue, history, _, _, _ = refill.inventory(workspace)
+    assert len(queue) == 2 and queue[-1]["question"] == plan[1].question
+    assert f"{plan[1].b} led by at least 5 spikes in 11 of 20 runs" in queue[-1]["repeatability"]
+    assert [(h["clear_wins_a"], h["clear_wins_b"], h["ties"], h["accepted"]) for h in history] == [
+        (10, 4, 0, False), (0, 11, 4, True)
+    ]
 
 
 def test_topical_slot_preserves_announced_question_and_expires_weekly(workspace, monkeypatch):
