@@ -159,7 +159,7 @@ and Telegram jobs. A late start cannot reserve tomorrow's question.
 The selected date stays fixed through graph setup and simulation. After
 Pages verification, every scheduled Telegram request, including a retry,
 must start on that same UTC date from 06:00 onward. If deployment or a
-retry delay crosses midnight, check the issue and the channel before
+retry delay crosses midnight, check the workflow and the channel before
 recovering the original post manually. A manual **Dro decides** run asks a
 new question at any hour, even if an earlier run exists that day.
 
@@ -187,18 +187,28 @@ and `statuses: write`. It uses the workflow's built-in GitHub token.
 
 ## Delivery alerts
 
-If the daily workflow commits a decision and then the site or publisher
-job fails, a separate job opens a **public GitHub issue** assigned to the
-repository owner. It links to the Actions run, names the exact decision
-and explains how to check it. Only this job needs `issues: write`. It
-has no Telegram credentials and uses the built-in GitHub token. The
-repository must have Issues enabled and the owner must be assignable.
+If Pages or publication fails after the daily commit, the
+[alert workflow](../.github/workflows/owner-alert.yml) asks the existing
+bot to send the channel owner a private Telegram message. It includes
+the decision identifier, the failed stage and links to the run and
+recovery instructions. Skipped attempts and successful retries are quiet.
 
-An open alert from the Actions bot for that decision prevents a second
-issue. Check the channel before retrying and close the issue after
-confirming delivery. Scheduled skips, disabled Telegram delivery and
-temporary errors resolved by the existing retries do not open issues.
-GitHub notification settings control whether an assignment also sends email.
+The owner must have started a private conversation with the bot. On each
+alert the bot verifies `@dro_flycorp`, looks up its single current owner
+(`creator`) and checks that the destination is that user's private chat.
+If ownership changes, alerts follow the new owner. The workflow never
+stores a personal chat ID, reads private messages or prints API responses.
+It cannot create issues and has no fallback to another admin or the channel.
+
+The bot makes one send request on the first attempt of the daily workflow.
+A lost response may mean the alert arrived, so rerunning the workflow
+does not repeat it. If Telegram is unavailable or the destination cannot
+be verified, the failed job remains visible in Actions.
+
+The repository owner can run **Actions → Dro private delivery alert** on
+`main` to verify access without sending anything. Tick **send_test** to
+request one clearly marked private test. Neither operation runs a new
+decision or publishes a channel post.
 
 ## Recover a missing post
 

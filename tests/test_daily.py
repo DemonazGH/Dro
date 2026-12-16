@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from dro import daily
+from dro import daily, owner_alert
 
 
 @pytest.mark.parametrize("clock, day", [
@@ -27,35 +27,124 @@ def test_later_attempts_stop_after_any_run_today(tmp_path, log):
     assert not daily.pending_day(tmp_path, dt.datetime.fromisoformat("2026-12-16T17:23:00Z"))
 
 
-def test_owner_alert_is_deduplicated_and_contains_only_public_details(monkeypatch):
+@pytest.fixture
+def inbox(monkeypatch, capsys):
+    secret, channel, owner = "test-secret", -100123456789, 81234567
     for key, value in {
-        "GITHUB_REPOSITORY": "owner/Dro", "GITHUB_REPOSITORY_OWNER": "owner",
-        "GITHUB_SERVER_URL": "https://github.com", "GITHUB_RUN_ID": "789",
-        "GH_TOKEN": "private-token", "TELEGRAM_CHAT_ID": "private-chat",
+        "TELEGRAM_BOT_TOKEN": secret, "TELEGRAM_CHAT_ID": "@dro_flycorp", "GITHUB_RUN_ID": "789",
+        "ALERT_MODE": "test", "STEM": "", "SITE_RESULT": "",
     }.items():
         monkeypatch.setenv(key, value)
-    created = []
+    creator = {"status": "creator", "user": {"id": owner, "is_bot": False, "first_name": "PrivateName"}}
+    private = {"type": "private", "id": owner}
+    api = {
+        "channel": {"type": "channel", "username": "dro_flycorp", "id": channel},
+        "admins": [{"status": "administrator", "user": {"id": 123, "is_bot": False}}, creator],
+        "private": private, "receipt": {"message_id": 42, "chat": private.copy()},
+        "reads": [], "sent": [],
+    }
+    expected = [("getChat", "@dro_flycorp", "channel"), ("getChatAdministrators", channel, "admins"),
+                ("getChat", owner, "private")]
 
-    def titles(command, *, text):
-        assert text and command[:2] == ["gh", "api"]
-        assert "state=open&creator=github-actions%5Bbot%5D" in command[2]
-        assert "--paginate" in command
-        return "\n".join(issue["title"] for issue in created)
+    def ask(token, method, payload, opener=None):
+        if len(api["reads"]) == len(expected):
+            pytest.fail("Unexpected extra Telegram request")
+        wanted, chat, field = expected[len(api["reads"])]
+        if token != secret or method != wanted or payload != {"chat_id": chat}:
+            pytest.fail("Unexpected Telegram method or chat")
+        api["reads"].append(field)
+        if api[field] is None:
+            raise owner_alert.telegram.TelegramError(f"{token} {owner} PrivateName")
+        return api[field]
 
-    def create(command, *, input, text, check):
-        assert text and check and command[:5] == ["gh", "api", "repos/owner/Dro/issues", "--method", "POST"]
-        assert "--input" in command and "private-" not in input + str(command)
-        created.append(json.loads(input))
+    def send(token, method, body, content_type, opener=None):
+        payload = json.loads(body)
+        api["sent"].append(payload["text"])
+        assert token == secret and method == "sendMessage" and content_type == "application/json"
+        assert api["reads"] == ["channel", "admins", "private"] and payload["chat_id"] == owner
+        if api["receipt"] is None:
+            raise owner_alert.telegram.TelegramError(f"{token} {owner} PrivateName", passing=True)
+        return {"ok": True, "result": api["receipt"]}
 
-    monkeypatch.setattr(daily.subprocess, "check_output", titles)
-    monkeypatch.setattr(daily.subprocess, "run", create)
-    daily.alert_owner("2026-12-16")
-    daily.alert_owner("2026-12-16")
-    daily.alert_owner("2026-12-16-2")
-    assert len(created) == 2
-    assert created[1]["assignees"] == ["owner"]
-    body = created[1]["body"]
-    assert "2026-12-16-2" in body and "https://github.com/owner/Dro/actions/runs/789" in body
-    assert "Check Pages and the Telegram channel first" in body and "#recover-a-missing-post" in body
-    with pytest.raises(ValueError):
-        daily.alert_owner("2026-12-17\n@another-user")
+    monkeypatch.setattr(owner_alert.telegram, "ask", ask)
+    monkeypatch.setattr(owner_alert.telegram, "call_once", send)
+    yield api
+    out, err = capsys.readouterr()
+    for value in (secret, str(channel), str(owner), "PrivateName"):
+        assert value not in out + err
+
+
+@pytest.mark.parametrize("mode", ["verify", "test"])
+def test_only_test_mode_sends_a_private_probe(inbox, monkeypatch, mode):
+    monkeypatch.setenv("ALERT_MODE", mode)
+    assert owner_alert.main() == 0
+    assert inbox["reads"] == ["channel", "admins", "private"]
+    assert len(inbox["sent"]) == (1 if mode == "test" else 0)
+
+
+@pytest.mark.parametrize("result, service", [("failure", "Pages"), ("success", "Telegram")])
+def test_private_alert_identifies_failed_stage_and_recovery(inbox, monkeypatch, result, service):
+    monkeypatch.setenv("ALERT_MODE", "alert")
+    monkeypatch.setenv("STEM", "2026-12-16-2")
+    monkeypatch.setenv("SITE_RESULT", result)
+    assert owner_alert.main() == 0
+    body, = inbox["sent"]
+    assert "2026-12-16-2" in body and service in body
+    assert "https://github.com/DemonazGH/Dro/actions/runs/789" in body
+    assert "#recover-a-missing-post" in body or "/actions/workflows/publish.yml" in body
+
+
+@pytest.mark.parametrize("key, value", [
+    ("TELEGRAM_BOT_TOKEN", None), ("TELEGRAM_CHAT_ID", ""), ("ALERT_MODE", "send"),
+    ("STEM", "2026-12-16\n@another-user"), ("SITE_RESULT", "skipped"), ("GITHUB_RUN_ID", "../123"),
+])
+def test_invalid_alert_configuration_stops_before_telegram(inbox, monkeypatch, key, value):
+    monkeypatch.setenv("ALERT_MODE", "alert")
+    monkeypatch.setenv("STEM", "2026-12-16")
+    monkeypatch.setenv("SITE_RESULT", "failure")
+    if value is None:
+        monkeypatch.delenv(key)
+    else:
+        monkeypatch.setenv(key, value)
+    assert owner_alert.main() == 1
+    assert not inbox["reads"] and not inbox["sent"]
+
+
+@pytest.mark.parametrize("field, change", [
+    ("channel", {"username": "other"}), ("channel", {"type": "group"}), ("channel", {"id": 123}),
+    ("user", {"is_bot": True}), ("user", {"id": True}), ("user", {"id": -123}),
+    ("private", {"type": "group"}), ("private", {"id": 123}),
+])
+def test_unverified_recipient_never_gets_a_message(inbox, field, change):
+    target = inbox["admins"][-1]["user"] if field == "user" else inbox[field]
+    target.update(change)
+    assert owner_alert.main() == 1
+    assert not inbox["sent"]
+
+
+@pytest.mark.parametrize("count", [0, 2])
+def test_no_fallback_to_other_administrators(inbox, count):
+    creator = inbox["admins"].pop()
+    inbox["admins"].extend([creator] * count)
+    assert owner_alert.main() == 1
+    assert inbox["reads"] == ["channel", "admins"] and not inbox["sent"]
+
+
+def test_private_chat_lookup_error_is_redacted(inbox):
+    inbox["private"] = None
+    assert owner_alert.main() == 1
+    assert not inbox["sent"]
+
+
+@pytest.mark.parametrize("failure", ["error", "missing", "group", "wrong_id"])
+def test_uncertain_receipt_never_causes_a_second_send(inbox, failure):
+    if failure == "error":
+        inbox["receipt"] = None
+    elif failure == "missing":
+        del inbox["receipt"]["message_id"]
+    elif failure == "group":
+        inbox["receipt"]["chat"]["type"] = "group"
+    else:
+        inbox["receipt"]["chat"]["id"] = 123
+    assert owner_alert.main() == 1
+    assert len(inbox["sent"]) == 1

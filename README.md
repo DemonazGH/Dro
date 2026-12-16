@@ -120,8 +120,8 @@ the graph.
 4. Commits these three files.
 5. Builds and deploys the site. Verifies that the dated page serves the
    right run before sending its link, post and disclosure to Telegram.
-   If deployment or delivery fails after the commit, the daily workflow
-   opens a GitHub issue assigned to the repository owner.
+   If deployment or delivery fails after the commit, the bot tries to
+   [notify the channel owner privately](docs/PUBLISHING.md#delivery-alerts).
    [Delivery checks and recovery](docs/PUBLISHING.md).
 
 ### The post

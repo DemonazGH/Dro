@@ -1,0 +1,45 @@
+name: Dro private delivery alert
+
+on:
+  workflow_call:
+    inputs:
+      stem:
+        type: string
+        required: true
+      site_result:
+        type: string
+        required: true
+    secrets:
+      TELEGRAM_BOT_TOKEN:
+        required: false
+      TELEGRAM_CHAT_ID:
+        required: false
+  workflow_dispatch:
+    inputs:
+      send_test:
+        description: "Send one private test message to the channel owner. Leave unchecked to verify access only."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  private-alert:
+    if: >-
+      github.repository == 'DemonazGH/Dro' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 && (inputs.stem != '' || github.actor == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the owner and handle the private alert
+        env:
+          ALERT_MODE: ${{ inputs.stem != '' && 'alert' || inputs.send_test && 'test' || 'verify' }}
+          STEM: ${{ inputs.stem }}
+          SITE_RESULT: ${{ inputs.site_result }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 -m dro.owner_alert

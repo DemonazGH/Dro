@@ -101,8 +101,9 @@ the model, and `docs/ROADMAP.md` for what to do next.
   still needs "Send the latest post again". Check the channel first and
   specify the run stem if it is older than the newest post. The workflow
   checks the deployed page and a commit-status receipt before any send.
-  If Pages or publication fails after a daily commit, the workflow opens
-  a public issue assigned to the owner. Never include logs or secrets.
+  If Pages or publication fails after a daily commit, the bot tries to
+  notify only the verified channel owner in a private Telegram chat.
+  Never publish an alert in the channel, open an issue or log chat details.
   See `docs/PUBLISHING.md`.
 - **GitHub's schedule is late but works.** The first scheduled daily run,
   on 2026-11-13 at 06:23 UTC, never started. The daily workflow therefore
@@ -201,8 +202,9 @@ git diff main... | python -m dro.gate --patch -       # Fly Gate on any diff
   only and no imports from the project, so it works before the
   simulation's dependencies are installed.
 - `dro/publish.py`: sends a post to Telegram (`send_telegram`, `deliver`).
-  `dro/daily.py` checks the UTC window and reports a failed daily
-  publication in a GitHub issue assigned to the owner.
+  `dro/daily.py` checks the UTC window. `dro/owner_alert.py` and
+  `owner-alert.yml` verify the channel and its owner's private chat
+  before sending a delivery alert. The manual check sends nothing by default.
   `dro/delivery.py` checks that the decision's page is live and keeps a
   receipt of each delivery as a commit status, so a post is sent at most
   once.
