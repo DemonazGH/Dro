@@ -1,9 +1,9 @@
 name: Dro decides
 
 # GitHub starts scheduled workflows late or not at all when it is busy, so
-# there are several attempts a day. The first one that runs does the work;
-# the later ones see today's log and stop. A run started by hand always
-# asks a question.
+# there are several attempts a day. Use the actual UTC time on the runner.
+# The first attempt from 06:00 onward with no log for the day does the work.
+# A run started by hand always asks a question.
 
 on:
   schedule:
@@ -27,25 +27,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      asked: ${{ steps.look.outputs.asked }}
+      day: ${{ steps.look.outputs.day }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           persist-credentials: false
-      - name: See whether a question was already asked today
+      - name: Check the UTC time and today's logs
+        if: github.event_name == 'schedule'
         id: look
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && ls runs/$(date -u +%F)*.json > /dev/null 2>&1; then
-            echo "asked=true" >> "$GITHUB_OUTPUT"
-            echo "Today's question was already asked; nothing to do."
-          else
-            echo "asked=false" >> "$GITHUB_OUTPUT"
-          fi
+        run: python3 -m dro.daily check >> "$GITHUB_OUTPUT"
 
   decide:
     needs: today
-    if: needs.today.outputs.asked != 'true'
+    if: github.event_name == 'workflow_dispatch' || needs.today.outputs.day != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -79,8 +74,16 @@ jobs:
           rm -rf data/raw
 
       - name: Ask the fly the next question in the queue
+        env:
+          DAY: ${{ needs.today.outputs.day }}
         shell: bash
-        run: python -m dro.decide --queue questions.json --graph data/compiled --runs runs | sed 's/^/    /'
+        run: |
+          # A delayed second job must never take tomorrow's question.
+          if [[ -n "$DAY" && "$DAY" != "$(date -u +%F)" ]]; then
+            echo "::error::The UTC date changed while preparing the graph."
+            exit 1
+          fi
+          python -m dro.decide --date "${DAY:-$(date -u +%F)}" --queue questions.json --graph data/compiled --runs runs | sed 's/^/    /'
 
       - name: Write the post
         env:
@@ -132,3 +135,23 @@ jobs:
     secrets:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+  alert:
+    needs: [decide, site, notify]
+    if: >-
+      ${{ !cancelled() && needs.decide.outputs.stem != '' &&
+      (needs.site.result == 'failure' || needs.notify.result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assign a delivery issue to the repository owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STEM: ${{ needs.decide.outputs.stem }}
+        run: python3 -m dro.daily alert

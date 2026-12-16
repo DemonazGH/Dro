@@ -210,6 +210,7 @@ def test_repeat_counts_winners():
         ]
     )
     assert (counted["a"], counted["b"], counted["undecided"]) == (2, 1, 1)
+    assert (counted["clear_wins_a"], counted["clear_wins_b"]) == (1, 0)
     assert counted["same_winner_share"] == 0.5
     assert counted["mean_toward_a"] == 5.0
 
@@ -419,10 +420,13 @@ def test_repeat_note_and_queue(tmp_path):
     assert not repeats(summary(rows[:2] + rows[-2:]))
     text = note("tabs", "spaces", rows, "2026-11-12")
     assert "tabs won 18 of 20 runs" in text
+    assert "tabs led by at least 5 spikes in 18 of 20 runs" in text
     assert "tabs is also the picture with more contrast (41.8 Hz of input against 34.2 Hz)" in text
     queue = tmp_path / "questions.json"
-    assert add_to_queue(queue, "Tabs or spaces?", "tabs", "spaces", text)
-    assert not add_to_queue(queue, "Spaces or tabs?", "spaces", "tabs", text)
+    assert not add_to_queue(queue, "Tabs or spaces?", "tabs", "spaces", rows[:18], "2026-11-12")
+    assert not queue.exists()
+    assert add_to_queue(queue, "Tabs or spaces?", "tabs", "spaces", rows, "2026-11-12")
+    assert not add_to_queue(queue, "Spaces or tabs?", "spaces", "tabs", rows, "2026-11-12")
     assert json.loads(queue.read_text()) == [
         {"question": "Tabs or spaces?", "a": "tabs", "b": "spaces", "repeatability": text}
     ]

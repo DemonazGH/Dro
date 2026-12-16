@@ -99,12 +99,13 @@ be repeated until a nicer answer comes out.
 
 ## The daily run
 
-`.github/workflows/decide.yml` runs every day at 06:23 UTC and can also be
-started by hand from the Actions tab. GitHub starts scheduled workflows
-late, or not at all, when it is busy, so the workflow tries again at 08:23,
-10:23, 13:23 and 17:23; an attempt that finds today's log stops at once. On a free GitHub-hosted runner it takes
-about a minute; the first run also downloads the tables and builds the
-graph, later runs restore it from the Actions cache. Each run:
+`.github/workflows/decide.yml` requests five starts a day at 06:23, 08:23,
+10:23, 13:23 and 17:23 UTC. GitHub can delay or drop an attempt. The first
+scheduled attempt that actually runs from 06:00 UTC onward asks the question
+if today's log is missing. Starting **Dro decides** by hand from the Actions
+tab always asks a question. A run takes about a minute on a GitHub-hosted
+runner with a cached graph. The first run downloads the tables and builds
+the graph.
 
 1. Takes the next question from `questions.json`: the first one that has
    not been asked yet, and once all have been asked, the one asked longest
@@ -119,7 +120,8 @@ graph, later runs restore it from the Actions cache. Each run:
 4. Commits these three files.
 5. Builds and deploys the site. Verifies that the dated page serves the
    right run before sending its link, post and disclosure to Telegram.
-   A scheduled attempt that finds an existing log skips these steps.
+   If deployment or delivery fails after the commit, the daily workflow
+   opens a GitHub issue assigned to the repository owner.
    [Delivery checks and recovery](docs/PUBLISHING.md).
 
 ### The post
@@ -161,8 +163,9 @@ befriend the cat? Dro has a [bank of personality dilemmas](prompts/)
 about friendship, courage, small habits and life at FlyCorp. The
 [refill workflow](https://github.com/DemonazGH/Dro/actions/workflows/refill.yml)
 checks the unplayed queue daily and normally refills it weekly. It aims
-for 38 unused questions and starts early below 30. Each new pair still
-needs 16 wins in 20 runs. A weekly topical slot uses broad news tags
+for 38 unused questions and starts early below 30. A new pair needs
+at least 16 wins by the same option in 20 runs, including at least 11
+wins by five or more steering spikes. A weekly topical slot uses broad news tags
 to select a reviewed dilemma. See [how questions are chosen](docs/PUBLISHING.md#automatic-refills).
 
 **Draft new questions.** The [OpenAI workflow](.github/workflows/ideas.yml)
@@ -173,11 +176,12 @@ The daily challenge and automatic refill also run without an API key.
 
 **Add a question.** Actions, "Add a question", "Run workflow". Give the
 question and two short options or a [batch of up to five](docs/PUBLISHING.md).
-Public suggestions go through maintainer review. The workflow asks the fly the pair 20 times
-with different seeds. If one option wins at least 16 times, the question
-goes to the end of `questions.json` with a sentence on what was measured;
-otherwise it is not added and the run page says why. To remove or reorder
-questions, edit `questions.json` in the browser.
+Public suggestions go through maintainer review. The workflow applies
+the same 20-run check as automatic refills. It appends qualifying pairs
+and their measurements to `questions.json` and explains any rejection
+on the run page. These checks only select questions. The daily decision
+still runs once and publishes the outcome, including ties and small margins.
+To remove or reorder questions, edit `questions.json` in the browser.
 
 **Switch on Telegram.** Create a bot with @BotFather, make it an
 administrator of the channel, and add two repository secrets (Settings,

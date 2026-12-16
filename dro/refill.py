@@ -22,7 +22,6 @@ from .logs import run_logs
 
 LOW, TARGET = 30, 38
 GROUP_SIZE, MAX_GROUPS = 4, 6
-TRIALS = 20
 HISTORY = Path("prompts/screened.json")
 QUEUE = Path("questions.json")
 SPOT = "spotlight/"
@@ -110,7 +109,7 @@ def propose(root: Path, now: dt.datetime, *, news=True, force=False) -> list[Ide
     print(f"{len(pool)} untested ideas remain.")
     if not pool:
         raise ValueError("The reviewed question bank needs new pairs.")
-    # Allow for pairs failing the repeatability check. Bound every run even
+    # Allow for pairs failing screening. Bound every run even
     # for a fresh checkout. Retain all qualifying pairs, including extras.
     deficit = TARGET - size
     limit = min(MAX_GROUPS * GROUP_SIZE, deficit + (deficit + 3) // 4)
@@ -148,15 +147,15 @@ def measure(idea: Idea) -> list[dict]:
     from . import repeat
     from .graph import load
 
-    return repeat.run(load(Path("data/compiled")), idea.a, idea.b, TRIALS)
+    return repeat.run(load(Path("data/compiled")), idea.a, idea.b, repeat.TRIALS)
 
 
 def check_rows(rows: list[dict]) -> None:
     """Reject partial, duplicated, mislabelled or out-of-order results."""
-    from .repeat import SEED_STEP
+    from .repeat import SEED_STEP, TRIALS
 
     if len(rows) != TRIALS:
-        raise ValueError("Expected exactly 20 screening decisions.")
+        raise ValueError(f"Expected exactly {TRIALS} screening decisions.")
     for number, row in enumerate(rows, 1):
         a, b = row["toward_a"], row["toward_b"]
         expected = "undecided" if a == b else "a" if a > b else "b"
@@ -189,19 +188,22 @@ def apply(root: Path, results: list, date: dt.date) -> int:
         taken.add(idea.key)
         titles.add(normalize(idea.question))
         stats = repeat.summary(rows)
-        passed = repeat.repeats(stats)
+        reason = repeat.queue_rejection(stats)
         record = dict(idea._asdict())
         history.append(dict(record, date=date.isoformat(), wins_a=stats["a"], wins_b=stats["b"],
-                            ties=stats["undecided"], accepted=passed))
-        print("Queued" if passed else "Skipped", idea.question, stats["a"], stats["b"], stats["undecided"])
-        if passed:
-            record["repeatability"] = repeat.note(idea.a, idea.b, rows, date.isoformat())
-            if idea.category.startswith(SPOT) and waiting:
-                # The site has already announced the next question. Keep it.
-                queue.insert(queue.index(waiting[0]) + 1, record)
-            else:
-                queue.append(record)
-            added += 1
+                            ties=stats["undecided"], clear_wins_a=stats["clear_wins_a"],
+                            clear_wins_b=stats["clear_wins_b"], accepted=reason is None))
+        if reason:
+            print("Skipped", idea.question, reason)
+            continue
+        record["repeatability"] = repeat.note(idea.a, idea.b, rows, date.isoformat())
+        print("Queued", idea.question, record["repeatability"])
+        if idea.category.startswith(SPOT) and waiting:
+            # The site has already announced the next question. Keep it.
+            queue.insert(queue.index(waiting[0]) + 1, record)
+        else:
+            queue.append(record)
+        added += 1
     if results and history:
         write(root / HISTORY, history)
     if added:

@@ -1,6 +1,6 @@
 """Measure up to five reviewed suggestions in one Actions run.
 
-Single-pair and batch dispatch both use dro.repeat's original test, with
+Single-pair and batch dispatch both use dro.repeat's queue screening, with
 one graph load. No issue, comment or other public input starts this job.
 """
 
@@ -30,12 +30,9 @@ def measure(rows: list[tuple[str, str, str]], queue: Path, graph: Path) -> int:
         seen.add(pair)
         if network is None:
             network = load(graph)
-        trials = repeat.run(network, a, b, runs=20)
-        note = repeat.note(a, b, trials, dt.datetime.now(dt.timezone.utc).date().isoformat())
-        print(f"Measured pair: {question} {note}")
-        if not repeat.repeats(repeat.summary(trials)):
-            print("Skipped. Neither label won 16 of 20 runs.")
-        elif repeat.add_to_queue(queue, question, a, b, note):
+        trials = repeat.run(network, a, b, runs=repeat.TRIALS)
+        date = dt.datetime.now(dt.timezone.utc).date().isoformat()
+        if repeat.add_to_queue(queue, question, a, b, trials, date):
             print("Added to the queue.")
             added += 1
     return added

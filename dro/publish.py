@@ -25,6 +25,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from .daily import scheduled_day
 from .delivery import Receipt, permalink, wait_for_page
 from .logs import log_order, split_post
 from .telegram import (  # noqa: F401 (multipart is re-exported)
@@ -71,13 +72,23 @@ def linked_post(draft: Path) -> str:
     return f"{body}\n\nSee both pictures and challenge a friend\n{permalink(draft.stem)}\n\n{footer}"
 
 
-def deliver(draft: Path, token: str, chat: str, *, once: bool, retry: bool) -> None:
+def deliver(draft: Path, token: str, chat: str, *, once: bool, retry: bool, scheduled: bool = False) -> None:
+    def check_time() -> None:
+        if scheduled and scheduled_day() != draft.stem[:10]:
+            raise RuntimeError("Outside the scheduled UTC day. Check the channel before manual recovery.")
+
+    def open_request(request, timeout):
+        # A receipt write or a Telegram retry delay can cross midnight.
+        check_time()
+        return urllib.request.urlopen(request, timeout=timeout)
+
     text = linked_post(draft)
     receipt = Receipt(draft) if once else None
     if receipt and not receipt.ready(retry):
         print(f"telegram: {draft.stem} already sent")
         return
     wait_for_page(draft.stem)
+    check_time()
     photo = draft.with_suffix(".png")
     # Keep the whole disclosure and link in a single API call. A long caption
     # otherwise risks sending a photo alone if the second call fails.
@@ -85,7 +96,7 @@ def deliver(draft: Path, token: str, chat: str, *, once: bool, retry: bool) -> N
     if receipt:
         receipt.mark("pending")
     try:
-        called = send_telegram(text, photo if attach else None, token, chat)
+        called = send_telegram(text, photo if attach else None, token, chat, open_request)
     except (RuntimeError, ValueError, OSError):
         if receipt:
             receipt.mark("failure")
@@ -102,6 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--stem", help="exact run date including any numeric suffix, e.g. 2026-11-12-4")
     parser.add_argument("--once", action="store_true", help="check and record delivery on GitHub in the serialized job")
     parser.add_argument("--retry", action="store_true", help="operator checked a previous attempt did not arrive")
+    parser.add_argument("--scheduled", action="store_true", help="only start delivery on the run date from 06:00 UTC")
     args = parser.parse_args(argv)
 
     draft = args.draft
@@ -125,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
         print("telegram: not switched on (TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are not both set)")
         return 0
     try:
-        deliver(draft, token, chat, once=args.once, retry=args.retry)
+        deliver(draft, token, chat, once=args.once, retry=args.retry, scheduled=args.scheduled)
     except TelegramError as error:
         print(f"telegram: failed. {error}", file=sys.stderr)
         print(hint(error), file=sys.stderr)

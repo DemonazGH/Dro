@@ -283,12 +283,6 @@
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: enjoy it won 19 of 20 runs, 51.4 steering spikes against 39.8 on average. enjoy it is also the picture with more contrast (58.5 Hz of input against 51.8 Hz)."
   },
   {
-    "question": "Coffee or sleep?",
-    "a": "coffee",
-    "b": "sleep",
-    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: coffee won 17 of 20 runs, 6.4 steering spikes against 3.0 on average. sleep is the picture with more contrast (46.1 Hz of input against 40.9 Hz)."
-  },
-  {
     "category": "instinct",
     "question": "Someone mistakes you for the boss. Correct them or ask for a bigger banana?",
     "a": "correct them",
@@ -410,13 +404,6 @@
     "a": "raise a hand",
     "b": "ask afterward",
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: raise a hand won 20 of 20 runs, 83.7 steering spikes against 0.1 on average. raise a hand is also the picture with more contrast (66.7 Hz of input against 30.9 Hz)."
-  },
-  {
-    "category": "values",
-    "question": "Two job offers land at once. Interesting work or wonderful team?",
-    "a": "interesting work",
-    "b": "wonderful team",
-    "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: wonderful team won 18 of 20 runs, 4.2 steering spikes against 1.1 on average. wonderful team is also the picture with more contrast (32.1 Hz of input against 31.9 Hz)."
   },
   {
     "category": "travel",
