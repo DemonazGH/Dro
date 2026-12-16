@@ -286,6 +286,26 @@ def test_draft_states_the_decision_and_keeps_the_footer():
     assert "Choice by input alone: a; choice of the pipeline: a" in draft
 
 
+def test_one_spike_is_not_called_spikes():
+    from dro.draft import DECIDED, PERSONAL, UNDECIDED, template_post
+    from dro.logs import split_post
+
+    for seed in range(len(DECIDED) * len(PERSONAL)):
+        for category in (None, "instinct"):
+            log = dict(run_log(toward=(1, 0)), seed=seed)
+            if category:
+                log["category"] = category
+            draft = build(log, "2026-12-16.json", unattended=True)
+            assert "1 spikes" not in draft and "1 steering spikes" not in draft and "1 times" not in draft
+            assert 'Decided by the fly: "tabs", 1 steering spike against 0.' in draft
+            split_post(draft)  # the published part still carries the whole disclosure
+    for seed in range(len(UNDECIDED)):
+        tie = facts(dict(run_log(choice="undecided", toward=(1, 1)), seed=seed))
+        assert "1 spikes" not in template_post(tie) and "1 times" not in template_post(tie)
+    assert "fired once for each option" in footer(tie, worded_by_model=False)
+    assert "33 steering spikes against 0." in build(run_log(), "2026-11-12.json")
+
+
 def test_footer_says_when_the_fly_went_against_the_contrast():
     known = facts(run_log(choice="b", toward=(3, 9)))
     text = footer(known, worded_by_model=False)

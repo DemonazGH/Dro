@@ -107,7 +107,9 @@ the model, and `docs/ROADMAP.md` for what to do next.
   2026-11-16 to 2026-11-23 no day was missed, but every attempt started 8
   to 12 hours after its slot: the post went out between 14:45 and 18:30
   UTC, and the one of 2026-11-17 at 00:53 UTC, from the last attempt of the
-  day before. If a day is missed, start "Dro decides" by hand.
+  day before. From 2026-12-13 to 2026-12-16 that became the rule: the post
+  went out between 00:20 and 02:30 UTC, from the last attempt of the day
+  before. If a day is missed, start "Dro decides" by hand.
 - **The website** (`dro/site.py`, `web/`) is built from the run logs and
   published on GitHub Pages by the "Site" workflow, at
   <https://demonazgh.github.io/Dro/>. Each log has a permanent challenge and share
@@ -178,11 +180,32 @@ git diff main... | python -m dro.gate --patch -       # Fly Gate on any diff
   and archived challenge pages, field notes, RSS feed and sitemap. Escape
   all log-derived text. Keep the contrast test counts aligned with the lab book.
 - `dro/drawing.py` and `dro/media.py` render input tiles and social images.
+  `dro/stimulus.py` draws its pictures with `drawing.draw_option`, so a
+  change there changes what the fly sees and voids every measured pair.
   The optional video command is documented in `docs/MEDIA.md`.
-- `web/` contains styles, the fly mark, and the optional local scoring and
-  sharing script. Keep the archive and reveal usable without it.
+- `web/` contains styles, the fly mark (`favicon.svg`, and `logo.svg` and
+  `logo.png`, the picture of the Telegram channel), and the optional local
+  scoring and sharing script `challenge.js`. Keep the archive and reveal
+  usable without it. The script stores guesses in the visitor's browser
+  and sends nothing anywhere.
+- `dro/telegram.py`: the calls to the Telegram Bot API. Standard library
+  only and no imports from the project, so it works before the
+  simulation's dependencies are installed.
+- `dro/publish.py`: sends a post to Telegram (`send_telegram`, `deliver`).
+  `dro/delivery.py` checks that the decision's page is live and keeps a
+  receipt of each delivery as a commit status, so a post is sent at most
+  once.
 - `dro/channel.py` is the separately dispatched channel introduction.
   Never run its publish operation as part of a daily job.
+- `dro/refill.py`, `dro/add_questions.py`, `dro/question_text.py` and
+  `dro/topics.py` refill the queue from the reviewed bank in `prompts/`.
+  `dro/brainstorm.py` and `dro/weekly_ideas.py` draft ideas with a language
+  model for a person to review; they cannot write to the queue.
+- `dro/portrait.py`: photo to poster (`load_square`, `look`, `save_poster`,
+  `make`). The seed comes from the photo's bytes.
+- `dro/portrait_bot.py`: answers photos in the bot's inbox (`waiting`,
+  `administrators`, `serve`). It imports the simulation only when there is
+  a photo to look at, so `--peek` runs on bare Python.
 - `dro/gate.py`: Fly Gate (`changed_lines`, `look`, `comment`,
   `post_comment` for GitHub, `azure_context` and `post_azure_thread` for
   Azure DevOps). Talks to both APIs with the standard library.
@@ -197,7 +220,11 @@ git diff main... | python -m dro.gate --patch -       # Fly Gate on any diff
   (measure a reviewed batch), `publish.yml` (recover a missing post
   after a failed delivery), `portraits.yml` (look into the bot's inbox),
   `site.yml` (build and publish the website), `fly-gate.yml` (Fly Gate on
-  this repository's pull requests), `tests.yml`.
+  this repository's pull requests), `tests.yml`, `refill.yml` (screen
+  pairs from the bank and queue those that repeat), `ideas.yml` (drafts
+  from OpenAI for review), `channel-intro.yml` (the pinned introduction,
+  by hand only). The daily run calls `site.yml` and then `publish.yml`, so
+  the post goes to Telegram only after its page is live.
 
 ## Rules
 
@@ -220,8 +247,8 @@ git diff main... | python -m dro.gate --patch -       # Fly Gate on any diff
 - **Posting is automatic only where the owner switched it on.** A channel
   is switched on by adding its secrets, never by code alone. Every automatic
   post says in its footer that no human edited it. Do not add a channel
-  whose rules forbid automated accounts. Workflows may write to `runs/` and
-  to `questions.json`, and nothing else.
+  whose rules forbid automated accounts. Workflows may write to `runs/`,
+  to `questions.json` and to `prompts/screened.json`, and nothing else.
 - **The footer is never optional.** No code path may publish a post without
   the footer built by `dro/draft.py`.
 - **"What this shows" must be true of the run.** Every explanation in

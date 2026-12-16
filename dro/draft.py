@@ -32,7 +32,7 @@ import json
 import sys
 from pathlib import Path
 
-from .logs import NOTES_MARKER, SHOWS, log_order, post_text  # noqa: F401 (post_text is used by other modules)
+from .logs import NOTES_MARKER, SHOWS, count, log_order, post_text  # noqa: F401 (post_text is used by other modules)
 
 DEFAULT_MODEL = "claude-opus-5-5"
 # A post from the language model is thrown away if it contains any of these:
@@ -49,20 +49,20 @@ AGAINST_CONTRAST = "4 of 34"
 
 DECIDED = (
     'They asked me: {question} I did not read the question. I cannot read. Two pictures came '
-    'in, one per eye, and my steering neuron leaned toward "{winner}": {won} spikes to {lost}. '
+    'in, one per eye, and my steering neuron leaned toward "{winner}": {won_spikes} to {lost}. '
     "That is the whole strategy. Most roadmaps have less evidence behind them.",
     "{question}\n\n165,122 neurons. No offsite, no alignment meeting, no slide deck. One side "
-    'fired {won} times, the other {lost}. We are going with "{winner}". If you need a second '
+    'fired {won_times}, the other {lost}. We are going with "{winner}". If you need a second '
     "opinion, ask a second fly.",
     "People keep asking how I make decisions. Today's was: {question} I looked at "
     '"{winner}" with one eye and "{loser}" with the other, then swapped. "{winner}" won, '
-    "{won} spikes to {lost}. I have no idea what either word means. This has never slowed "
+    "{won_spikes} to {lost}. I have no idea what either word means. This has never slowed "
     "down a career.",
     "Leadership is turning toward something before the meeting ends. Today I turned toward "
-    '"{winner}" ({won} spikes) and away from "{loser}" ({lost}). The question was: {question} '
+    '"{winner}" ({won_spikes}) and away from "{loser}" ({lost}). The question was: {question} '
     "I was not told the question. I rarely am.",
     '{question}\n\n"{winner}". Decided in two seconds of simulated time by a wiring diagram '
-    "that has never met a banana it would not walk toward. {won} spikes for, {lost} against. "
+    "that has never met a banana it would not walk toward. {won_spikes} for, {lost} against. "
     "Disagree and commit.",
     "I do not have opinions. I have a left steering neuron and a right one. Asked "
     '"{question}", they came out {won} to {lost} for "{winner}". Call it data-driven.',
@@ -70,24 +70,24 @@ DECIDED = (
 UNDECIDED = (
     "{question}\n\nI looked at both options and my steering neuron fired exactly as much for "
     "each: {won} and {lost}. Some call this indecision. In consulting it is called a framework.",
-    "Today's question: {question} Result: a tie, {won} spikes each way. I am comfortable "
+    "Today's question: {question} Result: a tie, {won_spikes} each way. I am comfortable "
     "holding two pictures in my eyes at once. That is called strategic ambiguity.",
-    'No decision today. Asked "{question}", both sides fired {won} times. When a fly cannot '
+    'No decision today. Asked "{question}", both sides fired {won_times}. When a fly cannot '
     "choose between two things, it keeps walking straight. I recommend the same.",
 )
 
 # Keep the reader's dilemma first. The reader can disagree with both Dro
 # and the contrast rule. Category names are never treated as news claims.
 PERSONAL = (
-    '{question}\n\nI went with “{winner}”. The vote was {won} steering spikes to {lost}. '
+    '{question}\n\nI went with “{winner}”. The vote was {won_steering} to {lost}. '
     'I can’t read either option. You can. Does that change the answer?',
-    '{question}\n\n“{winner}” won by {won} spikes to {lost}. I’ve asked the board for a second opinion. '
+    '{question}\n\n“{winner}” won by {won_spikes} to {lost}. I’ve asked the board for a second opinion. '
     'The board is a banana. What would you pick?',
     '{question}\n\nMy steering neurons picked “{winner}”, {won} to {lost}. '
     'You get to use your entire life experience. Same answer?',
-    '{question}\n\nI turned toward “{winner}”. {won} steering spikes against {lost}. '
+    '{question}\n\nI turned toward “{winner}”. {won_steering} against {lost}. '
     'Now give me your first instinct, before your inner committee gets involved.',
-    '{question}\n\n“{winner}”, {won} steering spikes to {lost}. '
+    '{question}\n\n“{winner}”, {won_steering} to {lost}. '
     'I get two seconds of simulated time. How long did you need?',
     '{question}\n\nThe result at FlyCorp was {won} to {lost} for “{winner}”. '
     'I saw two pictures. You saw a dilemma. Which way did you go?',
@@ -128,14 +128,19 @@ def facts(record: dict) -> dict:
 
         input_rate, by_input = input_by_option(record["trials"])
     decided = choice in other
+    won = toward[choice] if decided else toward["a"]
     return {
         "question": record["question"],
         "category": record.get("category"),
         "decided": decided,
         "winner": options[choice] if decided else None,
         "loser": options[other[choice]] if decided else None,
-        "won": toward[choice] if decided else toward["a"],
+        "won": won,
         "lost": toward[other[choice]] if decided else toward["b"],
+        # The winner's count with its noun, so that one spike is not "1 spikes".
+        "won_spikes": count(won, "spike"),
+        "won_steering": count(won, "steering spike"),
+        "won_times": "once" if won == 1 else f"{won} times",
         "choice": choice,
         "toward": toward,
         "by_input": by_input,
@@ -262,9 +267,9 @@ def insight(known: dict) -> str:
 def footer(known: dict, worded_by_model: bool, unattended: bool = False) -> str:
     """Who did what. Built from the log, the same way for every post."""
     if known["decided"]:
-        fly = f'Decided by the fly: "{known["winner"]}", {known["won"]} steering spikes against {known["lost"]}.'
+        fly = f'Decided by the fly: "{known["winner"]}", {known["won_steering"]} against {known["lost"]}.'
     else:
-        fly = f'Decided by the fly: nothing. Its steering neuron fired {known["won"]} times for each option.'
+        fly = f'Decided by the fly: nothing. Its steering neuron fired {known["won_times"]} for each option.'
     if not known["repeatability"]:
         fly += " This pair has not been measured for repeatability; it may be a coin toss."
 

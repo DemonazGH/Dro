@@ -36,7 +36,7 @@ import numpy as np
 
 from . import __version__
 from .graph import Graph, load
-from .logs import log_order, next_question  # noqa: F401 (used by other modules and tests)
+from .logs import count, log_order, next_question  # noqa: F401 (used by other modules and tests)
 from .sim import Params, simulate
 from .stimulus import INPUT_TYPE, RULE, input_rates, render, views
 
@@ -296,12 +296,12 @@ def save_raster(graph: Graph, results: list, record: dict, path: Path) -> None:
     axes[0].set_yticklabels([text for _, text in ticks], color=INK, fontsize=8)
 
     if record["choice"] == "undecided":
-        verdict = f"undecided: {toward['a']} steering spikes each way"
+        verdict = f"undecided: {count(toward['a'], 'steering spike')} each way"
     else:
         other = "b" if record["choice"] == "a" else "a"
         verdict = (
             f'turned towards "{record["choice_label"]}": '
-            f"{toward[record['choice']]} steering spikes against {toward[other]}"
+            f"{count(toward[record['choice']], 'steering spike')} against {toward[other]}"
         )
     heading = figure.suptitle(
         f"Dro, {record['date']}: {record['question']}", color="#f2f2f2", fontsize=13, x=0.02, ha="left", y=0.975

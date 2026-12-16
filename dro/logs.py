@@ -39,6 +39,11 @@ def next_question(queue: list[dict], runs: Path) -> dict:
     return min(queue, key=lambda entry: last_asked.get(frozenset((entry["a"], entry["b"])), -1))
 
 
+def count(number: int, thing: str) -> str:
+    """A number with its noun: "1 spike", "3 spikes"."""
+    return f"{number} {thing}" if number == 1 else f"{number} {thing}s"
+
+
 def post_text(draft: str) -> str:
     """The part of a draft that is published: the post and its footer."""
     return draft.split(NOTES_MARKER)[0].strip()
