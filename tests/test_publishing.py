@@ -3,6 +3,8 @@
 import io
 import json
 import urllib.error
+from email import policy
+from email.parser import BytesParser
 from pathlib import Path
 
 import pytest
@@ -177,6 +179,43 @@ def test_no_delivery_without_verified_page_or_footer(draft, ledger, monkeypatch)
     draft.write_text("A post with no disclosure.", encoding="utf-8")
     with pytest.raises(ValueError, match="disclosure"):
         publish.linked_post(draft)
+
+
+@pytest.mark.parametrize("kind", ["photo", "long", "no-photo"])
+def test_daily_demo_button_keeps_one_message_and_the_decision_link(draft, ledger, monkeypatch, kind):
+    if kind == "long":
+        draft.write_text("Long text " * 120 + draft.read_text(encoding="utf-8"), encoding="utf-8")
+    elif kind == "no-photo":
+        draft.with_suffix(".png").unlink()
+    requests = []
+
+    def capture(request, timeout):
+        requests.append(request)
+        return io.BytesIO(b'{"ok":true}')
+
+    monkeypatch.setattr(publish, "send_telegram", real_send_telegram)
+    monkeypatch.setattr(publish.urllib.request, "urlopen", capture)
+    assert publish.main([str(draft), "--once"]) == 0
+    assert ledger == [draft.stem, "pending", "success"]
+    request, = requests
+    if kind == "photo":
+        assert request.full_url.endswith("/sendPhoto")
+        header = f"Content-Type: {request.get_header('Content-type')}\r\n\r\n".encode()
+        parts = BytesParser(policy=policy.default).parsebytes(header + request.data)
+        fields = {p.get_param("name", header="content-disposition"): p.get_payload(decode=True)
+                  for p in parts.iter_parts()}
+        assert fields["photo"] == b"activity"
+        text = fields["caption"].decode()
+        markup = json.loads(fields["reply_markup"])
+    else:
+        assert request.full_url.endswith("/sendMessage")
+        payload = json.loads(request.data)
+        text, markup = payload["text"], payload["reply_markup"]
+    assert text == publish.linked_post(draft)
+    assert delivery.permalink(draft.stem) in text and NOTES_MARKER not in text
+    assert markup == {"inline_keyboard": [[{
+        "text": "Try the interactive demo", "url": "https://demonazgh.github.io/Dro/interactive/?lang=en"
+    }]]}
 
 
 def test_long_linked_post_sends_once_with_full_disclosure(draft, ledger, monkeypatch):

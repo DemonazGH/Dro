@@ -472,7 +472,10 @@ def test_telegram_sends_long_posts_as_a_separate_message(tmp_path):
     long_post = "word " * 300
     assert send_telegram(long_post, photo, "TOKEN", "1", opener=fake) == ["sendPhoto", "sendMessage"]
     assert b"caption" not in fake.requests[0].data
-    assert json.loads(fake.requests[1].data) == {"chat_id": "1", "text": long_post}
+    assert b"reply_markup" not in fake.requests[0].data
+    message = json.loads(fake.requests[1].data)
+    assert message["chat_id"] == "1" and message["text"] == long_post
+    assert message["reply_markup"]["inline_keyboard"][0][0]["url"].endswith("/interactive/?lang=en")
     assert send_telegram("short", None, "TOKEN", "1", opener=FakeTelegram()) == ["sendMessage"]
 
 

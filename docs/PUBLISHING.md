@@ -179,6 +179,9 @@ new question at any hour, even if an earlier run exists that day.
    The activity plot accompanies posts that fit the photo caption limit.
    Longer posts use one text message so a second failed call cannot leave
    the channel with an unexplained photo. Editor notes stay out of Telegram.
+   Both formats include a **Try the interactive demo** button linking to
+   [the English demo](https://demonazgh.github.io/Dro/interactive/?lang=en).
+   The button sits outside the caption and opens eight archived examples.
 
 The simulation and measurement jobs can write repository contents.
 The reusable site build has read access, and only its deploy job needs

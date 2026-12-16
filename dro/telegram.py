@@ -100,16 +100,22 @@ def ask(token: str, method: str, payload: dict, opener=urllib.request.urlopen):
     return call(token, method, json.dumps(payload).encode(), "application/json", opener).get("result")
 
 
-def send_message(token: str, chat, text: str, opener=urllib.request.urlopen) -> None:
-    ask(token, "sendMessage", {"chat_id": chat, "text": text}, opener)
+def send_message(token: str, chat, text: str, opener=urllib.request.urlopen, *, reply_markup: dict | None = None) -> None:
+    payload = {"chat_id": chat, "text": text}
+    if reply_markup is not None:
+        payload["reply_markup"] = reply_markup
+    ask(token, "sendMessage", payload, opener)
 
 
 def send_photo(
-    token: str, chat, name: str, content: bytes, caption: str | None = None, opener=urllib.request.urlopen
+    token: str, chat, name: str, content: bytes, caption: str | None = None, opener=urllib.request.urlopen,
+    *, reply_markup: dict | None = None,
 ) -> None:
     fields = {"chat_id": str(chat)}
     if caption:
         fields["caption"] = caption
+    if reply_markup is not None:
+        fields["reply_markup"] = json.dumps(reply_markup)
     body, content_type = multipart(fields, "photo", name, content)
     call(token, "sendPhoto", body, content_type, opener)
 
