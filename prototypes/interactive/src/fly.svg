@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Fruit fly seen from above">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .df-beat {
+        transform-origin: 184px 193px;
+        animation: df-flutter 7.6s ease-in-out infinite;
+      }
+      @keyframes df-flutter {
+        0%, 62%, 67%, 100% { transform: rotate(0) }
+        63.2% { transform: rotate(3.2deg) }
+        64.3% { transform: rotate(-1.3deg) }
+        65.5% { transform: rotate(1.7deg) }
+      }
+    }
+  </style>
+  <defs>
+    <linearGradient id="df-honey">
+      <stop stop-color="#542d1f"/>
+      <stop offset=".09" stop-color="#aa5620"/>
+      <stop offset=".23" stop-color="#f0a238"/>
+      <stop offset=".38" stop-color="#ffd470"/>
+      <stop offset=".58" stop-color="#ffb02c"/>
+      <stop offset=".79" stop-color="#dc731a"/>
+      <stop offset=".94" stop-color="#8f411b"/>
+      <stop offset="1" stop-color="#4f2c24"/>
+    </linearGradient>
+    <radialGradient id="df-shell" cx=".39" cy=".35" r=".67">
+      <stop stop-color="#ffdb83"/>
+      <stop offset=".32" stop-color="#f6ad3e"/>
+      <stop offset=".63" stop-color="#d87420"/>
+      <stop offset=".88" stop-color="#843b1c"/>
+      <stop offset="1" stop-color="#381e1c"/>
+    </radialGradient>
+    <linearGradient id="df-ink">
+      <stop stop-color="#201e22"/>
+      <stop offset=".25" stop-color="#58321d"/>
+      <stop offset=".44" stop-color="#784327"/>
+      <stop offset=".7" stop-color="#3d251d"/>
+      <stop offset="1" stop-color="#1b1921"/>
+    </linearGradient>
+    <radialGradient id="df-eye" cx=".42" cy=".32" r=".73">
+      <stop stop-color="#ff9662"/>
+      <stop offset=".32" stop-color="#ff5225"/>
+      <stop offset=".62" stop-color="#dd2c12"/>
+      <stop offset=".81" stop-color="#a41110"/>
+      <stop offset="1" stop-color="#51101a"/>
+    </radialGradient>
+    <linearGradient id="df-glass" gradientUnits="userSpaceOnUse" x1="52" y1="290" x2="165" y2="359">
+      <stop stop-color="#7497a0" stop-opacity=".85"/>
+      <stop offset=".11" stop-color="#8ecddc" stop-opacity=".81"/>
+      <stop offset=".32" stop-color="#c1ecf3" stop-opacity=".72"/>
+      <stop offset=".52" stop-color="#fff5da" stop-opacity=".55"/>
+      <stop offset=".7" stop-color="#e6c6ab" stop-opacity=".58"/>
+      <stop offset=".9" stop-color="#b3d2e1" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#8ba8b5" stop-opacity=".78"/>
+    </linearGradient>
+    <linearGradient id="df-bloom" gradientUnits="userSpaceOnUse" x1="178" y1="198" x2="60" y2="419">
+      <stop stop-color="#a35b18" stop-opacity=".85"/>
+      <stop offset=".17" stop-color="#f4b24b" stop-opacity=".62"/>
+      <stop offset=".39" stop-color="#ffede1" stop-opacity=".25"/>
+      <stop offset=".72" stop-color="#d2ebff" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#9badce" stop-opacity=".52"/>
+    </linearGradient>
+    <linearGradient id="df-vein" gradientUnits="userSpaceOnUse" x1="182" y1="197" x2="44" y2="390">
+      <stop stop-color="#482821"/>
+      <stop offset=".28" stop-color="#996329"/>
+      <stop offset=".54" stop-color="#7a6a55"/>
+      <stop offset="1" stop-color="#45555c"/>
+    </linearGradient>
+    <pattern id="df-facets" width="9" height="15.588" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+      <path d="M0 2.598l4.5-2.598L9 2.598v5.196l-4.5 2.598L0 7.794zM4.5 10.392v5.196" fill="none" stroke="#670d12" stroke-opacity=".55" stroke-width="1.1"/>
+      <path d="M1 3.2l3.5-2m1 9.8L9 9" fill="none" stroke="#ffcf88" stroke-opacity=".8" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="df-speckle" width="21" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
+      <path d="M2 5h.3m11-2h.3M8 16h.1m9 4h.3" stroke="#543328" stroke-width="1.7" opacity=".53"/>
+      <path d="M5 6l1 3m7 4h.2M3 21h.3" stroke="#fff1b6" stroke-width="1.4" opacity=".7"/>
+    </pattern>
+    <path id="df-bristle" d="M0 0Q-1 5 -11 18Q-1 10 2 2L1 0Z" fill="#261d1e"/>
+    <g id="df-legs" fill="#322526" stroke="#241e20">
+      <!-- Femora, tibiae and the jointed feet -->
+      <g fill="none" stroke="#dfbd87" opacity=".8">
+        <path d="M170 149L111 129M176 191L116 169" stroke-width="18"/>
+        <path d="M111 128L113 65M115 171L47 211" stroke-width="11"/>
+        <path d="M114 65L102 41L91 31L83 23L71 17M48 211L31 211L20 207L11 206M147 380L141 413L132 432L122 451L110 464" stroke-width="7.5"/>
+        <path d="M149 350L147 380" stroke-width="12.5"/>
+      </g>
+      <path d="M192 162Q170 153 126 143C113 140 104 131 107 125S120 119 130 124L192 150Z" fill="url(#df-ink)" stroke-width="3"/>
+      <path d="M115 131Q106 132 107 117L110 70Q110 61 114 60Q119 61 117 71L116 119Z" stroke-width="2.5"/>
+      <path d="M113 65L102 41L91 31L83 23L71 17M71 17l-7 1m7-1 -5-5" fill="none" stroke-width="4.3"/>
+      <path d="M115 67l-5-3m-7-21 -5 1m-6-12 -4 1m-4-10 -5 1" fill="none" stroke-width="3.1"/>
+      <path d="M186 188Q154 171 128 165C109 160 102 171 117 178Q146 182 181 200Z" fill="url(#df-ink)" stroke-width="2.8"/>
+      <path d="M116 174Q100 185 50 213L44 209Q91 180 109 168Z" fill="#47302a" stroke-width="2.7"/>
+      <path d="M48 211L31 211L20 207L11 206L5 201M11 206L6 209" fill="none" stroke-width="4.3"/>
+      <path d="M46 206l1 7m-17-5 -2 5m-8-9 -2 5" fill="none" stroke-width="3.1"/>
+      <path d="M193 217Q178 223 144 274C132 290 142 300 154 288Q173 261 200 237Z" fill="url(#df-ink)" stroke-width="3"/>
+      <path d="M141 287Q147 307 146 341L144 382L150 380Q158 327 150 283Z" fill="#543321" stroke-width="2.8"/>
+      <path d="M147 380L141 413L132 432L122 451L110 464" fill="none" stroke-width="5.3"/>
+      <path d="M146 414l-8-2m-2 22 -6-2m-5 20 -5-2m-9 12 -2 7m2-7 -9 3" fill="none" stroke-width="3.1"/>
+      <path d="M110 121l-9-12m9 2 -7-15m7 3 -6-13m8-1 -6-11m10 33 8-20m-7 9 6-14m2 38 -6-12m15 19 -6-15m15 18 -5-13m2 27 -12 7m26-3 -10 7M111 178l-12-1m1 9 -15 1m0 7 -14 2m25-2 -17 14m6-10 -10 12m-2-6 -13 8m64-44 10-10m1 20 -12 8m21-6 -11 9M141 310l-6-13m10 25 -11-15m13 26 -10-11m11 27 -9-12m12 48 -8-11m-2 34 -4-15m-2 32 -4-12m-3 27 -3-12" fill="none" stroke-width="1.55"/>
+      <path d="M177 149Q137 128 117 126M111 119L114 79M167 184Q137 170 118 169M103 178L57 206M182 242L146 284M147 298L150 358" fill="none" stroke="#e1a34f" stroke-width="2.5"/>
+      <path d="M109 60l-9-18m-5-7 -7-7m-3-3 -12-8M41 210h-6l-12-2m-4-2 -7-1M144 387l-3 17m-4 9 -4 10m-3 8 -8 16m-3 4 -8 9" fill="none" stroke="#ede2c2" stroke-width="1.6"/>
+    </g>
+    <path id="df-belly" d="M240 222C177 222 155 265 171 329C179 367 198 411 221 425Q240 437 259 425C282 411 301 367 309 329C325 265 303 222 240 222Z"/>
+    <g id="df-flank">
+      <path d="M190 254Q169 278 179 325Q187 363 212 397Q189 356 191 326C186 303 187 282 203 259Z" fill="#803e1b" opacity=".44"/>
+      <path d="M203 264Q186 277 190 303M194 313L200 341M204 350L218 376" fill="none" stroke="#ffde88" stroke-width="4.2" opacity=".75"/>
+      <path d="M187 263Q178 277 177 287M177 295L178 306M180 320L182 332M187 348L190 355" fill="none" stroke="#ffefae" stroke-width="2.2"/>
+      <path d="M176 296l-12 11m14-3 -13 16m14-8 -11 13m17 4 -11 18m13-11 -7 17m11-9 -6 22m11-11 -3 20m11-8 -1 19m6-10 2 16m4-7 2 15m4-1 6 14" fill="none" stroke="#241a1e" stroke-width="1.5"/>
+      <use href="#df-bristle" x="195" y="320"/>
+      <use href="#df-bristle" x="211" y="324"/>
+      <use href="#df-bristle" transform="translate(212 357) rotate(-8) scale(.8)"/>
+      <use href="#df-bristle" transform="translate(219 385) rotate(-10) scale(.75)"/>
+    </g>
+    <path id="df-wing-shape" d="M185 193C166 197 94 242 52 305C26 345 13 387 31 416C45 439 84 429 111 409C149 382 173 334 178 280Q180 244 189 205Q191 194 185 193Z"/>
+    <g id="df-wing">
+      <use href="#df-wing-shape" fill="url(#df-glass)" stroke="#362921" stroke-width="3.8"/>
+      <use href="#df-wing-shape" fill="url(#df-bloom)"/>
+      <path d="M179 210C155 229 122 267 94 302C75 327 51 366 40 410Q59 392 80 350Q111 291 179 210Z" fill="#fffdf3" opacity=".36"/>
+      <path d="M170 259C156 325 133 372 77 421Q92 417 103 410Q157 366 170 259Z" fill="#f3f5ff" opacity=".38"/>
+      <path d="M101 258Q54 298 34 352Q56 325 72 308Z" fill="#8bd6ef" opacity=".42"/>
+      <path d="M170 220Q112 318 67 385Q88 371 107 336Z" fill="#ffd491" opacity=".36"/>
+      <path d="M34 413Q52 438 94 416Q59 429 39 405Z" fill="#7fa3d4" opacity=".6"/>
+      <!-- The costa, radiating veins, and two crossveins -->
+      <path d="M184 194Q146 212 113 240Q57 282 36 340Q86 255 180 201Z" fill="#875427" opacity=".68"/>
+      <path d="M184 195C132 220 54 283 33 346Q16 390 31 416" fill="none" stroke="#383234" stroke-width="3.5"/>
+      <path d="M181 199C115 235 59 293 39 338M171 229Q81 318 35 415M165 321Q133 385 97 412M174 248Q161 279 150 301" fill="none" stroke="#ffffea" stroke-opacity=".82" stroke-width="4"/>
+      <path d="M184 201L156 219C138 233 125 253 111 268Q71 310 41 326M156 219Q148 233 128 258C99 292 57 350 22 381M185 201C178 216 160 225 149 243Q124 279 107 309C90 334 75 366 40 424M184 205L168 233Q158 252 153 275C143 311 116 375 99 417M184 208L175 239L178 253M160 246L175 239M168 233L149 243M143 252L135 249M130 273L119 266M94 331Q109 335 125 347M153 275Q146 282 134 294L117 303L107 309" fill="none" stroke="url(#df-vein)" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M37 353Q59 336 87 298M52 407Q95 357 125 297M119 405Q149 368 158 320M166 260Q161 298 141 343M30 388Q49 366 65 344M76 415Q90 400 107 367" fill="none" stroke="#58768b" stroke-width="1.15" opacity=".68"/>
+      <path d="M128 229l-4-4m-2 9 -4-5m-3 10 -5-5m-3 11 -5-5m-2 11 -4-5m-2 11 -5-4m-1 10 -5-4m-2 11 -5-4m-2 12 -5-4m-2 12 -5-4m-1 12 -5-3m-1 11 -5-2m-2 12 -4-3m-1 10 -5-2m2 10 -5-2" stroke="#372922" stroke-width="1.45" fill="none"/>
+      <path d="M177 208Q143 226 119 249M99 270Q56 312 37 352M29 378Q22 412 48 423M76 421Q106 413 136 372M167 308L173 269" stroke="#fffbeb" stroke-width="2.3" fill="none"/>
+      <path d="M48 353Q60 333 73 323M77 386Q97 352 105 344M127 365L144 335M90 295L110 271" stroke="#fcffff" stroke-width="5" opacity=".81" fill="none"/>
+      <path d="M165 214L183 197L177 218L166 235L164 223L155 225Z" stroke="#492a19" stroke-width="2" fill="#bc721c"/>
+      <path d="M167 220l13-16" stroke="#ffe19c" stroke-width="3"/>
+    </g>
+    <path id="df-thorax" d="M240 115C194 115 176 132 173 164Q167 193 183 211C191 240 204 253 240 258C276 253 289 240 297 211Q313 193 307 164C304 132 286 115 240 115Z"/>
+    <g id="df-stripe">
+      <path d="M229 134Q217 157 223 200L232 235Q211 204 212 175Q212 144 229 134M211 133C189 149 187 183 207 215Q200 181 205 167Z" fill="#693415" opacity=".66"/>
+      <path d="M214 135Q193 167 213 214Q195 192 199 170C201 158 204 142 214 135M231 147Q227 186 236 207L233 178Z" fill="#ffef98" opacity=".78"/>
+      <path d="M196 141Q176 162 188 187L190 167L198 159Z" fill="#ffca59"/>
+      <path d="M183 144Q170 162 181 182M195 198Q192 217 213 229" fill="none" stroke="#582c1d" stroke-width="4"/>
+      <path d="M190 139Q180 147 181 164M184 174l2 5M221 148l5-7M222 156l-1 8M216 181l4 15M199 205l7 10" fill="none" stroke="#ffe6a5" stroke-width="3.4"/>
+      <path d="M184 147l-13-7m9 15 -14-2m13 9 -14 1m14 7 -14 3m14 3 -13 6m14 3 -15 11m24-6 -14 19m20-6 -9 21m23-8 -6 18m10-15 -1 16" stroke="#2a1c19" stroke-width="1.7" fill="none"/>
+      <use href="#df-bristle" transform="translate(185 165) rotate(34) scale(1.2)"/>
+      <use href="#df-bristle" transform="translate(190 185) rotate(19) scale(1.15)"/>
+      <use href="#df-bristle" transform="translate(208 171) rotate(-12) scale(.8)"/>
+      <use href="#df-bristle" transform="translate(212 189) rotate(-17)"/>
+      <use href="#df-bristle" transform="translate(217 208) rotate(-26) scale(1.15)"/>
+      <use href="#df-bristle" transform="translate(230 209) rotate(-28) scale(.83)"/>
+    </g>
+    <path id="df-oval" d="M218 65C205 43 171 55 165 82C160 103 169 126 190 127C216 128 229 86 218 65Z"/>
+    <g id="df-head-side">
+      <path d="M222 62Q193 37 174 60C143 95 166 139 194 132Q218 127 225 93Z" fill="#762118" stroke="#311b1a" stroke-width="3.3"/>
+      <use href="#df-oval" fill="url(#df-eye)" stroke="#fa733e" stroke-width="2"/>
+      <use href="#df-oval" fill="url(#df-facets)"/>
+      <path d="M169 93Q168 112 182 118M187 121L191 121" fill="none" stroke="#ff9d51" stroke-width="2.7"/>
+      <path d="M171 80C173 67 191 55 201 60Q183 63 171 80Z" fill="#fff1c8"/>
+      <path d="M177 85Q183 73 201 67L204 72L192 76L190 83Z" fill="#fff5d5" opacity=".48"/>
+      <path d="M182 73l5-3 5 3 -1 5 -5 2 -5-3ZM175 85l3-2 3 2 -1 4 -4 1Z" fill="#ffffec"/>
+      <path d="M167 68l-6-6m1 16 -9-5m8 14 -11-3m11 12 -10-2m13 11 -11 2m16 7 -9 6m15 3 -8 10m18-6 -4 13m12-11 -1 9M215 66l-8-20m9 11 -4-19m7 17 1-13" fill="none" stroke="#321d19" stroke-width="1.55"/>
+      <path d="M232 72Q219 70 214 49Q216 40 224 47Q238 58 232 72Z" fill="url(#df-honey)" stroke="#372321" stroke-width="2.7"/>
+      <path d="M220 50Q196 23 160 14" stroke="#d4ae78" stroke-width="5.6" fill="none"/>
+      <path d="M220 50Q196 23 160 14" stroke="#251e22" stroke-width="3.1" fill="none"/>
+      <path d="M210 40L205 19M204 35L195 15M197 31L188 13M189 26L177 11M181 22L170 11M207 38L189 35M199 33L182 30M189 27L175 25M180 22L165 20" fill="none" stroke="#75543c" stroke-width="1.9"/>
+      <path d="M216 111Q221 91 230 84L223 106L233 117Z" fill="#602d16"/>
+      <path d="M213 118l-9 23m16-21 -6 17m13-18 -2 20M221 96l-5-8" stroke="#2e1c19" stroke-width="1.8"/>
+    </g>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <use href="#df-legs"/>
+    <use href="#df-legs" transform="translate(480 0) scale(-1 1)"/>
+    <!-- Tergites and the dark bands of the abdomen -->
+    <use href="#df-belly" fill="url(#df-honey)" stroke="#2c1c19" stroke-width="4"/>
+    <path d="M170 273Q203 285 233 278L240 282L247 278Q277 285 310 273L311 284Q284 298 240 295Q196 298 169 284Z
+             M170 308Q197 321 230 314L240 319L250 314Q283 321 310 308L307 322Q279 337 240 335Q201 337 173 322Z
+             M177 346Q198 356 231 351L240 355L249 351Q282 356 303 346L297 362Q279 372 240 373Q201 372 183 362Z
+             M190 380Q209 386 232 383L240 386L248 383Q271 386 290 380Q285 395 278 401Q245 414 202 401Z
+             M206 405Q241 415 274 405Q242 455 206 405Z" fill="url(#df-ink)" stroke="#321f1b" stroke-width="2.4"/>
+    <use href="#df-belly" fill="url(#df-speckle)" opacity=".71"/>
+    <path d="M207 299Q234 302 262 298M211 339Q223 342 239 341M221 376L238 377M211 406Q226 411 236 410" fill="none" stroke="#fff3ac" stroke-width="2.8"/>
+    <path d="M204 285Q210 288 228 288M209 326Q216 328 235 327M219 364Q229 365 239 363M221 397Q227 401 239 399M227 417L235 420" fill="none" stroke="#f5cb92" opacity=".44" stroke-width="3.7"/>
+    <use href="#df-flank"/>
+    <use href="#df-flank" transform="translate(480 0) scale(-1 1)"/>
+    <path d="M221 421l-1 10m7-6 2 13m6-12 1 11m7-11 -1 13m9-14 -1 10m10-16 2 13" fill="none" stroke="#29201f" stroke-width="1.7"/>
+    <g class="df-beat"><use href="#df-wing"/></g>
+    <g transform="translate(480 0) scale(-1 1)"><g class="df-beat"><use href="#df-wing"/></g></g>
+    <use href="#df-thorax" fill="url(#df-shell)" stroke="#331f17" stroke-width="4.3"/>
+    <use href="#df-stripe"/>
+    <use href="#df-stripe" transform="translate(480 0) scale(-1 1)"/>
+    <use href="#df-thorax" fill="url(#df-speckle)"/>
+    <path d="M199 224Q235 241 281 224Q278 257 240 267Q202 257 199 224Z" fill="url(#df-shell)" stroke="#482519" stroke-width="3.8"/>
+    <path d="M210 233Q235 247 270 233Q243 240 210 233" stroke="#ffdd86" stroke-width="3" fill="none"/>
+    <path d="M210 240l-10 25m27-16 -7 29m33-29 7 29m10-38 10 25" stroke="#231d1d" stroke-width="2.5" fill="none"/>
+    <path d="M196 99Q240 135 284 99Q276 139 240 138Q204 139 196 99Z" fill="#312020"/>
+    <path d="M190 80C202 32 278 32 290 80L272 117Q241 135 208 117Z" fill="url(#df-shell)" stroke="#341f19" stroke-width="3.5"/>
+    <use href="#df-head-side"/>
+    <use href="#df-head-side" transform="translate(480 0) scale(-1 1)"/>
+    <path d="M239 54L240 77M228 106l3 9m15-5 -2 9" stroke="#ffe498" stroke-width="3" fill="none"/>
+    <path d="M240 76L251 101Q240 108 229 101Z" fill="#51271c"/>
+    <g fill="#291b1c" stroke="#eaa345" stroke-width="1.4">
+      <circle cx="240" cy="83" r="5"/><circle cx="233" cy="98" r="5"/><circle cx="247" cy="98" r="5"/>
+    </g>
+    <path d="M238 82h.5m-7.5 14h.5m13.5 0h.5" stroke="#fff4c4" stroke-width="2.5"/>
+  </g>
+</svg>

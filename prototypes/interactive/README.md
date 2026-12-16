@@ -1,88 +1,46 @@
-# Interactive demonstration: three drafts
+# Dro · an interactive day with a simulated fly
 
-This folder is a draft for discussion. It is not part of the website, no
-workflow touches it, and it lives on the branch `interactive-draft` only.
+Open [index.html](index.html) directly in a modern browser. All artwork, inputs and traces are embedded. The page starts in Russian. Use the language switch or append `?lang=en` for English. The lettering on each stimulus stays exactly as shown in the original experiment. External links to source files, past editions and Telegram only open on request.
 
-The task: show Dro with an interactive demonstration of the fly's choice,
-next to a description of the simulation and of the automation through
-GitHub Actions. These are three candidate interactives for that page.
+## A walkthrough
 
-## How to look at it
+- **[Guess](index.html#card)**. Choose a picture or press A or B. The marker follows the cumulative steering counts by picture. The card order is fixed, starting with cat and dog. Each answer counts once. Undecided outcomes are shown separately. Scores last until the page closes, reloads or the game is reset.
+- **[Replay](index.html#replay)**. Open the dark strip or use the action after a guess. Watch, pause, reset or scrub the two one-second trials. During playback the angle illustrates the steering balance of the current trial. The final table replaces that view and adds each image’s counts across both sides. Closing the panel or leaving the page pauses playback.
+- **[Fly’s eyes](index.html#eyes)**. Type two basic Latin strings. Inspect the same input cell in both images by pointer or with the slider. Switching eyes changes the cell map. The two displayed means each include both eyes. The words are rendered and compared on this device. No brain simulation runs in the browser.
+- **[A day with Dro](index.html#day)**. Follow the selected question through the queue, simulation, website and Telegram post. The excerpts come from the corresponding public edition in `runs/`. The walkthrough shows the publication process. Clicking a step never dispatches a workflow or sends a message.
 
-- `index.html` is the whole page in one file (about 2.5 MB). Download it
-  and open it in a browser; it needs no server and asks no other server
-  for anything.
-- `screenshots/` shows the three drafts on a desktop and on a phone.
-- `src/` is the page's source: `page.html`, `styles.css`, `app.js`.
+![Guess the turn](screenshots/3-pocket-card-desktop.png)
 
-## The three drafts
+## What is measured
 
-1. **Replay** (`#replay`). Pick a recorded day and press play. Two runs of
-   one simulated second each: what each eye was shown, the LC10a cells of
-   each side placed where they look, the activity of the rest of that half
-   of the brain, every spike of the two DNa02 steering neurons, and the
-   heading of the fly. Between the runs the pictures swap eyes.
-2. **Fly's eyes** (`#eyes`). Type two options. The page draws them as the
-   rig does and shows what each LC10a cell would report. Pointing at a dot
-   shows the patches of the picture that cell looks at.
-3. **Pocket card** (`#card`). One question, two pictures, a guess, then the
-   recorded steering spikes pull a marker one way or the other. Small
-   enough to sit inside another page.
+The eight examples are historical decisions. The queue’s 20-run screening and the daily two-trial decision are separate. The screening rules can evolve without changing the historical sample. In the initial experiment, 34 of 42 pairs had the same winner at least 16 times in 20 runs. The more contrasting picture won for 30 of those 34.
 
-## What is real and what is drawn
+[export.py](export.py) runs each example from its original seed and checks the graph, settings, per-trial counts, inputs and outcome against its log. The daily logs store totals. The spike times and 20 ms activity bins come from the reconstructed simulations. The shimmer is illustrative, generated from the cell input rate. The drawing of the fly shows the direction of the signal, not a biomechanical heading measurement.
 
-- Drafts 1 and 3 replay eight recorded decisions. `export.py` runs each of
-  them again with the seed from its log and stops unless the steering
-  spikes, the choice and the spike totals equal the log.
-- The pictures, the place each LC10a cell looks at, its input rate, the
-  activity curves and the time of every steering spike are data from those
-  runs.
-- The flicker of the dots in draft 1 is drawn at each cell's real input
-  rate, not at recorded moments.
-- Draft 2 runs no brain. It computes only the rig's part: the picture and
-  the contrast rule of `dro/stimulus.py`. The 165,122-neuron run is not
-  done in a browser. The page says so, and says that of the 34 measured
-  pairs that repeat, 30 go to the picture with more contrast.
-- Draft 2 draws text from the glyph bitmaps of the rig's own font library
-  (`tables/ink.json`), because a browser draws the same font with thinner
-  strokes and the contrast number came out up to 9 Hz off. It covers basic
-  Latin letters, digits and punctuation only.
+The eye preview uses the rig’s bitmap font, original patch weights and two rounds of rounding. It uses the logged mean for an exact match to an archived pair. Both raw eye means and the final rounded values are tested separately from this lookup. Blank, unsupported or oversized input does not produce a verdict.
 
-Dro is a simulation of a wiring diagram (MaleCNS v1.0, CC BY 4.0). It is
-not alive and it cannot read.
+The MaleCNS v1.0 wiring dataset is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) by the FlyEM Project Team at HHMI Janelia, Cambridge Connectomics Group, MRC Laboratory of Molecular Biology and Google Research. See [data, credits and licences](../../README.md#data-credits-and-licences) for the connectome and neuron model.
 
-## What was checked
+## Rebuild and check
 
-On 2026-12-16, with `check.js` in headless Chromium at 1280 and 390 px:
+From the repository root, rebuild the standalone HTML from the versioned tables, illustrations, recorded posts and source files with Python 3.10+.
 
-- no page errors and no horizontal overflow in any of the three drafts;
-- draft 2 against the Python rig on 322 texts (every option in
-  `questions.json` and in `prompts/`, and awkward and random strings):
-  every picture the same pixel for pixel, the mean input rate within
-  0.03 Hz.
-
-Not checked: other browsers, a screen reader, and how the page behaves on
-a slow phone.
-
-## Rebuilding
-
-From the repository root, with the graph built in `data/compiled`:
-
-```bash
-python prototypes/interactive/export.py prototypes/interactive/tables --reference /tmp/reference
+```sh
 python prototypes/interactive/build.py
-node prototypes/interactive/check.js /tmp/reference
 ```
 
-`tables/` holds what `export.py` writes: `runs.json` (the eight runs and
-the cells' positions), `lens.json` (each cell's weight over the 32 x 32
-patches), `glyphs.json`, `spacing.json` and `ink.json` (the font library's
-metrics and bitmaps) and `trunc.json` (the rig's float round trip).
+With Playwright and Chromium available to Node, run the interaction checks.
 
-## Open questions
+```sh
+node prototypes/interactive/check.js
+```
 
-- Which draft becomes the interactive, and where the page will live.
-- Draft 2 costs 2.3 MB of tables. On a site they would be loaded only when
-  that view opens.
-- The descriptions of the simulation and of the automation are not
-  written yet.
+To regenerate the tables and Python references, install the project dependencies and prepare the graph in `data/compiled` as described in the main README. Keep the temporary reference directory out of version control.
+
+```sh
+python prototypes/interactive/export.py prototypes/interactive/tables --reference /tmp/dro-reference
+python prototypes/interactive/build.py
+node prototypes/interactive/check.js /tmp/dro-reference
+```
+
+The check accepts `PLAYWRIGHT_EXECUTABLE_PATH` to select an installed Chromium browser and `NODE_PATH` to find Playwright. The reference set includes the queue, all four prompt catalogs, boundary cases and reproducible random strings. It contains 1,520 distinct strings in this version. Tests compare all pixels, both unrounded eye means within 1e-8 Hz and every displayed tenth of a hertz.

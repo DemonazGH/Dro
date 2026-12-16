@@ -5,8 +5,9 @@ Run from the repository root, with the graph built in ``data/compiled``::
     python prototypes/interactive/export.py prototypes/interactive/tables
     python prototypes/interactive/export.py prototypes/interactive/tables --reference /tmp/reference
 
-Every replayed run must equal its log, or the script stops. ``--reference``
-also writes what ``check.js`` compares the browser against.
+The script checks trial counts, inputs and decisions against the logs.
+Spike times are reconstructed from the seed. The logs only contain counts.
+``--reference`` also writes what ``check.js`` compares the browser against.
 """
 import argparse
 import base64
@@ -24,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from dro.decide import STEERING_TYPES, _side_indices, decide  # noqa: E402
 from dro.drawing import CANVAS, draw_option  # noqa: E402
 from dro.graph import load  # noqa: E402
+from dro.refill import catalog  # noqa: E402
 from dro.stimulus import INPUT_TYPE, PATCH, local_contrast, render, views  # noqa: E402
 
 RUNS = ["2026-12-14", "2026-12-11", "2026-11-20", "2026-11-15", "2026-12-06", "2026-11-13", "2026-12-13", "2026-11-27"]
@@ -60,7 +62,9 @@ def cell_views(eye: dict) -> tuple[dict, dict]:
             np.add.at(total, patch[column.indices], column.data)
             seen = np.flatnonzero(total)
             weight = total[seen]
-            lens[side].append([seen.tolist(), [round(float(v), 5) for v in weight]])
+            # Keep the rig's original precision. Rounding or renormalizing these
+            # weights can change which tenth of a hertz is shown in the log.
+            lens[side].append([seen.tolist(), weight.tolist()])
             rows, cols = np.divmod(seen, small)
             x, y = float((cols * weight).sum()), float((rows * weight).sum())
             spread = float(np.sqrt(((cols - x) ** 2 * weight).sum() + ((rows - y) ** 2 * weight).sum()))
@@ -70,17 +74,20 @@ def cell_views(eye: dict) -> tuple[dict, dict]:
 
 def replay(graph, eye: dict, stem: str) -> dict:
     """One recorded decision, run again with its seed and compared with its log."""
-    log = json.loads(Path(f"runs/{stem}.json").read_text())
+    log = json.loads(Path(f"runs/{stem}.json").read_text(encoding="utf-8"))
     a, b = log["options"]["a"], log["options"]["b"]
     record, results = decide(graph, log["question"], a, b, seed=log["seed"])
-    same = (
-        record["steering_spikes_toward"] == log["steering_spikes_toward"]
-        and record["choice"] == log["choice"]
-        and [t["spikes"] for t in record["trials"]] == [t["spikes"] for t in log["trials"]]
+    # Checking both trials catches errors that cancel out after the eye swap.
+    fields = (
+        "graph", "model", "duration_ms_per_trial", "max_input_rate_hz", "steering_types",
+        "trials", "steering_spikes_toward", "choice", "input_rate_hz", "choice_by_input_alone",
     )
-    print(stem, log["question"], record["steering_spikes_toward"], "equals the log:", same)
-    if not same:
-        raise SystemExit(f"{stem}: the replay differs from the log")
+    if "picture_sha256" in log:  # Older logs predate picture hashes.
+        fields += ("picture_sha256",)
+    for field in fields:
+        if record[field] != log[field]:
+            raise SystemExit(f"{stem}: replay differs from the log in {field}")
+    print(stem, log["question"], record["steering_spikes_toward"], "matches the log")
 
     meta = graph.meta
     kind = meta["type"].fillna("").to_numpy(dtype=str)
@@ -92,12 +99,13 @@ def replay(graph, eye: dict, stem: str) -> dict:
         for side in "LR"
     }
     trials = []
-    for trial, result in zip(record["trials"], results):
+    for trial, result in zip(record["trials"], results, strict=True):
         times, who = result.spike_times_ms, result.spike_neurons
         entry = {"left": trial["left_eye"], "right": trial["right_eye"]}
         for side, name in (("L", "left"), ("R", "right")):
             entry["steer" + side] = sorted(round(float(t), 1) for t in times[np.isin(who, steer[side])])
-            assert len(entry["steer" + side]) == trial["steering_spikes_" + name]
+            if len(entry["steer" + side]) != trial["steering_spikes_" + name]:
+                raise SystemExit(f"{stem}: wrong spike count on the {name} in trial {trial['trial']}")
         # Everything between the input cells and the steering neurons, per half, in 20 ms bins.
         between = ~np.isin(kind[who], [INPUT_TYPE, *STEERING_TYPES])
         for side in "LR":
@@ -144,11 +152,8 @@ def font_tables() -> tuple[dict, dict, dict]:
 
 def reference(eye: dict, out: Path) -> None:
     """Pictures and input rates of many texts, for checking the browser against the rig."""
-    labels = {q[key] for q in json.loads(Path("questions.json").read_text()) for key in "ab"}
-    for name in ("people", "culture", "flylife", "spotlight"):
-        for entry in json.loads(Path(f"prompts/{name}.json").read_text()):
-            if isinstance(entry, dict):
-                labels.update(v for k, v in entry.items() if k in ("a", "b") and isinstance(v, str))
+    labels = {q[key] for q in json.loads(Path("questions.json").read_text(encoding="utf-8")) for key in "ab"}
+    labels.update(label for idea in catalog(Path(".")) for label in (idea.a, idea.b))
     awkward = [
         "yes", "jam", "joy", "you", "yaml", "json", "j", "y", "Wj", "il", "I", "42", "to be or not to be", "a b c d e f g h",
         "mmmmmmmm", "supercalifragilistic", "antidisestablishmentarianism", "the quick brown fox jumps", "hello world again",
@@ -160,7 +165,15 @@ def reference(eye: dict, out: Path) -> None:
     labels = sorted(k for k in labels | set(awkward) if all(32 <= ord(c) <= 126 for c in k))
     out.mkdir(parents=True, exist_ok=True)
     (out / "pictures.json").write_text(compact({k: np.asarray(draw_option(k)).ravel().tolist() for k in labels}))
-    (out / "rates.json").write_text(compact({k: [float(local_contrast(render(k), eye[s]).mean() * 150) for s in "LR"] for k in labels}))
+    rates, display = {}, {}
+    for label in labels:
+        picture = render(label)
+        left, right = [float((local_contrast(picture, eye[side]) * 150).mean()) for side in "LR"]
+        rates[label] = [left, right]
+        # dro.decide rounds each eye first, then the mean across both trials.
+        display[label] = round((round(left, 1) + round(right, 1)) / 2, 1)
+    (out / "rates.json").write_text(compact(rates))
+    (out / "display.json").write_text(compact(display))
     print(len(labels), "reference texts in", out)
 
 

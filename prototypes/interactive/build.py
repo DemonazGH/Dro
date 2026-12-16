@@ -1,23 +1,41 @@
-"""Put the page together from ``src/`` and ``tables/`` as one file that opens without a server.
-
-    python prototypes/interactive/build.py
-"""
+"""Assemble the offline Dro demo. Run from any directory with Python 3.10+."""
+import base64
+import json
 from pathlib import Path
 
-here = Path(__file__).parent
-tables = {mark: (here / "tables" / name).read_text() for mark, name in (
-    ("__RUNS__", "runs.json"), ("__GLYPHS__", "glyphs.json"), ("__SPACING__", "spacing.json"),
-    ("__TRUNC__", "trunc.json"), ("__LENS__", "lens.json"), ("__INK__", "ink.json"),
-)}
-script = (here / "src" / "app.js").read_text()
-for mark, table in tables.items():
-    assert script.count(mark) == 1, mark
-    script = script.replace(mark, table)
-body = (here / "src" / "page.html").read_text().replace("__CSS__", (here / "src" / "styles.css").read_text()).replace("__JS__", script)
-page = (
-    '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-    '<meta name="viewport" content="width=device-width, initial-scale=1">\n</head>\n<body style="margin:0">\n'
-    f"{body}\n</body>\n</html>\n"
-)
-(here / "index.html").write_text(page)
-print("index.html", len(page.encode()), "bytes")
+HERE = Path(__file__).parent
+SRC = HERE / "src"
+
+
+def asset(path: Path) -> str:
+    return "data:image/svg+xml;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def build() -> str:
+    page = (SRC / "page.html").read_text(encoding="utf-8")
+    page = page.replace("__CSS__", (SRC / "styles.css").read_text(encoding="utf-8"))
+    page = page.replace("__LOGO__", asset(HERE.parents[1] / "web/favicon.svg"))
+    page = page.replace("__FLY__", asset(SRC / "fly.svg"))
+    script = (SRC / "app.js").read_text(encoding="utf-8")
+    for module in ("optics", "replay", "lab", "day"):
+        script = script.replace(f"__{module.upper()}__", (SRC / f"{module}.js").read_text(encoding="utf-8"))
+    for name in ("runs", "glyphs", "spacing", "trunc", "lens", "ink"):
+        mark = f"__{name.upper()}__"
+        assert script.count(mark) == 1, mark
+        raw = (HERE / "tables" / f"{name}.json").read_text(encoding="utf-8")
+        data = json.loads(raw)
+        if name == "runs":
+            # Use the actual public text of each edition, excluding editorial notes.
+            for run in data["runs"]:
+                post = (HERE.parents[1] / "runs" / (run["id"] + ".md")).read_text(encoding="utf-8")
+                paragraphs = post.split("--- notes", 1)[0].strip().split("\n\n")
+                run["excerpt"] = paragraphs[1] if paragraphs[0] == run["question"] else paragraphs[0]
+            raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+        script = script.replace(mark, raw.replace("<", r"\u003c"))
+    return page.replace("__JS__", script)
+
+
+if __name__ == "__main__":
+    output = HERE / "index.html"
+    output.write_text(build(), encoding="utf-8", newline="\n")
+    print(output.name, output.stat().st_size, "bytes")
