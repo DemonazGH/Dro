@@ -3,6 +3,7 @@
 **Can you predict which way a simulated fruit fly will turn?**
 
 [Play today’s challenge](https://demonazgh.github.io/Dro/) ·
+[Interactive demo](https://demonazgh.github.io/Dro/interactive/?lang=en) ·
 [Try the archive](https://demonazgh.github.io/Dro/archive/) ·
 [Suggest two options](https://github.com/DemonazGH/Dro/issues/new?template=suggest-question.yml) ·
 [Telegram](https://t.me/dro_flycorp) · [RSS](https://demonazgh.github.io/Dro/feed.xml)

@@ -80,6 +80,22 @@ def test_every_public_link_and_sitemap_entry(published):
             assert dest in docs or (published / dest.removeprefix(base)).is_file(), (address, dest)
 
 
+def test_interactive_demo_publishes_separately_from_the_daily_challenge(published):
+    home = Page(published / "index.html")
+    assert "interactive/" in home.links
+    assert home.scripts == ["challenge.js"]
+    directory = published / "interactive"
+    page = Page(directory / "index.html")
+    assert "../" in page.links
+    assert {"card", "replay", "eyes", "day"} <= page.ids
+    assert len(page.scripts) == 1
+    script = (directory / page.scripts[0]).read_text(encoding="utf-8")
+    offline = (ROOT / "prototypes/interactive/index.html").read_text(encoding="utf-8")
+    assert script in offline
+    assert "--- notes for the editor" not in script
+    assert (directory / "fly.svg").read_bytes() == (ROOT / "prototypes/interactive/src/fly.svg").read_bytes()
+
+
 def test_one_challenge_per_log_and_spoiler_free_feed(published):
     stems = [p.stem for p in site.run_logs(ROOT / "runs")]
     assert len(stems) == len(list((published / "decisions").glob("*/index.html")))

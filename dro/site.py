@@ -13,6 +13,8 @@ import xml.etree.ElementTree as ET
 from email.utils import format_datetime
 from pathlib import Path
 
+from prototypes.interactive.build import publish as publish_interactive
+
 from . import pages
 from .challenge import challenge
 from .logs import log_order, next_question, run_logs, split_post
@@ -137,13 +139,15 @@ def archive(groups: dict, base: str, *, preview: bool) -> str:
 
 
 def document(path: str, title: str, description: str, content: str, *, stem: str = "", card: str = "home",
-             noindex: bool = False) -> str:
+             noindex: bool = False, interactive: bool = False) -> str:
     base = ADDRESS if noindex else "../" * path.count("/")
     canonical = ADDRESS + path
     home = base or "./"
     nav = []
-    for route, label in (("", "Today"), ("archive/", "Archive"), ("how-it-works/", "The science"),
-                         ("fly-gate/", "Fly Gate")):
+    routes = [("", "Today"), ("archive/", "Archive"), ("how-it-works/", "The science"), ("fly-gate/", "Fly Gate")]
+    if interactive:
+        routes.insert(1, ("interactive/", "Demo"))
+    for route, label in routes:
         current = ' aria-current="page"' if path == route else ""
         nav.append(f'<a href="{base + route if route else home}"{current}>{label}</a>')
     if CHANNEL:
@@ -269,11 +273,16 @@ def build(root: Path, out: Path) -> dict:
     waiting = sum(group_id(entry) not in groups for entry in queue)
     upcoming = next_question(queue, runs)["question"] if queue else None
     paths = []
+    demo = root / "prototypes" / "interactive"
+    interactive = demo.is_dir()
+    if interactive:
+        publish_interactive(demo, out / "interactive", ADDRESS)
+        paths.append("interactive/")
 
     def emit(path: str, *args, **kwargs):
         location = out / path
         location.mkdir(parents=True, exist_ok=True)
-        (location / "index.html").write_text(document(path, *args, **kwargs), encoding="utf-8")
+        (location / "index.html").write_text(document(path, *args, interactive=interactive, **kwargs), encoding="utf-8")
         paths.append(path)
 
     def play(index: int, *, home: bool = False) -> str:
@@ -307,7 +316,7 @@ def build(root: Path, out: Path) -> dict:
     (out / "404.html").write_text(document(
         "404.html", "Page not found | Dro", "Find today’s challenge or browse the archive.",
         f'<article class="wrap journal"><h1>This page flew away.</h1><p><a href="{ADDRESS}">Today’s question</a> · '
-        f'<a href="{ADDRESS}archive/">All decisions</a></p></article>', noindex=True), encoding="utf-8")
+        f'<a href="{ADDRESS}archive/">All decisions</a></p></article>', noindex=True, interactive=interactive), encoding="utf-8")
     write_feeds(out, paths, decisions)
     return {"decisions": len(decisions), "newest": newest["stem"], "waiting": waiting}
 
