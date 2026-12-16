@@ -139,19 +139,14 @@ jobs:
   alert:
     needs: [decide, site, notify]
     if: >-
-      ${{ !cancelled() && needs.decide.outputs.stem != '' &&
+      ${{ !cancelled() && github.run_attempt == 1 && needs.decide.outputs.stem != '' &&
       (needs.site.result == 'failure' || needs.notify.result == 'failure') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
     permissions:
       contents: read
-      issues: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Assign a delivery issue to the repository owner
-        env:
-          GH_TOKEN: ${{ github.token }}
-          STEM: ${{ needs.decide.outputs.stem }}
-        run: python3 -m dro.daily alert
+    uses: ./.github/workflows/owner-alert.yml
+    with:
+      stem: ${{ needs.decide.outputs.stem }}
+      site_result: ${{ needs.site.result }}
+    secrets:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
