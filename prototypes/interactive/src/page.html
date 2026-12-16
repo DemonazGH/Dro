@@ -1,0 +1,128 @@
+<title>Dro interactive drafts</title>
+<style>
+__CSS__
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#0b0b0d"/><g fill="#ffb000"><circle cx="14" cy="20" r="3"/><circle cx="26" cy="20" r="3"/><circle cx="38" cy="20" r="3"/><circle cx="50" cy="20" r="3"/><circle cx="20" cy="32" r="3"/><circle cx="32" cy="32" r="3"/><circle cx="44" cy="32" r="3"/><circle cx="14" cy="44" r="3" opacity=".45"/><circle cx="26" cy="44" r="3"/><circle cx="38" cy="44" r="3" opacity=".45"/><circle cx="50" cy="44" r="3"/></g></svg>
+      <div><b>Dro</b><br><span>interactive · three drafts</span></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Drafts">
+      <button role="tab" data-go="replay">1 · Replay</button>
+      <button role="tab" data-go="eyes">2 · Fly's eyes</button>
+      <button role="tab" data-go="card">3 · Pocket card</button>
+    </nav>
+  </header>
+
+  <!-- 1. Replay -->
+  <section data-view="replay" hidden>
+    <div class="lede">
+      <p class="eyebrow">Draft 1 · a recorded run, spike for spike</p>
+      <h1>Watch a decision happen</h1>
+      <p>Pick a day and press play. You see what each eye was shown, what the LC10a cells passed on, and the moment each steering neuron fired.</p>
+    </div>
+    <div class="chips" id="replay-days" role="group" aria-label="Recorded decisions"></div>
+    <div class="stage" id="replay">
+      <div class="scoreline">
+        <div class="q" id="replay-q"></div>
+        <div class="side a"><span class="n" id="replay-na">0</span><span class="l" id="replay-la"></span></div>
+        <div class="vs">steering spikes<br><span id="replay-clock">run 1 of 2</span></div>
+        <div class="side b"><span class="l" id="replay-lb"></span><span class="n" id="replay-nb">0</span></div>
+      </div>
+      <canvas id="replay-canvas" role="img" aria-label="Replay of the two trials: LC10a input, brain activity and DNa02 steering spikes"></canvas>
+      <div class="transport">
+        <button class="play" id="replay-play">Play</button>
+        <input type="range" id="replay-scrub" min="0" max="2000" step="1" value="0" aria-label="Time in the two trials">
+        <button id="replay-again">Restart</button>
+      </div>
+    </div>
+    <p class="status" id="replay-status" aria-live="polite"></p>
+    <p class="note">What is real here: the pictures, where each LC10a cell looks, its input rate, the activity of the rest of the brain and every steering spike come from the run's own seed and equal its log. The flicker of the dots is drawn at each cell's real rate, not at recorded moments.</p>
+    <p class="note">Dro is a simulation of a wiring diagram (MaleCNS v1.0, 165,122 neurons). It is not alive and it cannot read: a word is a texture of light and dark.</p>
+  </section>
+
+  <!-- 2. Fly's eyes -->
+  <section data-view="eyes" hidden>
+    <div class="lede">
+      <p class="eyebrow">Draft 2 · your own words</p>
+      <h1>Look through the fly's eyes</h1>
+      <p>Type two options. The page draws them the way the rig does and shows what the LC10a cells would report. Point at a dot to see where that cell looks.</p>
+    </div>
+    <div class="lens-tools">
+      <div class="seg" role="group" aria-label="Eye">
+        <button data-eye="L" aria-pressed="true">Left eye · 135 cells</button>
+        <button data-eye="R" aria-pressed="false">Right eye · 140 cells</button>
+      </div>
+      <div class="chips" id="lens-examples" role="group" aria-label="Examples"></div>
+    </div>
+    <div class="stage">
+      <div class="lens-grid">
+        <div class="lens-col a">
+          <label for="lens-a">Option A</label>
+          <input id="lens-a" maxlength="40" value="cat" autocomplete="off" spellcheck="false">
+          <div class="lens-view"><canvas id="lens-canvas-a" role="img" aria-label="LC10a cells looking at option A"></canvas></div>
+          <div class="rate"><span class="n" id="lens-rate-a">–</span><span class="u">Hz mean input</span><span class="bitmap thumb" title="The picture the rig draws"><canvas id="lens-thumb-a" width="96" height="96"></canvas></span></div>
+        </div>
+        <div class="lens-col b">
+          <label for="lens-b">Option B</label>
+          <input id="lens-b" maxlength="40" value="dog" autocomplete="off" spellcheck="false">
+          <div class="lens-view"><canvas id="lens-canvas-b" role="img" aria-label="LC10a cells looking at option B"></canvas></div>
+          <div class="rate"><span class="n" id="lens-rate-b">–</span><span class="u">Hz mean input</span><span class="bitmap thumb" title="The picture the rig draws"><canvas id="lens-thumb-b" width="96" height="96"></canvas></span></div>
+        </div>
+        <div class="lens-bar">
+          <div class="balance" aria-hidden="true"><i id="lens-bal-a" style="width:50%"></i><i id="lens-bal-b" style="width:50%"></i></div>
+          <p class="verdict" id="lens-verdict" aria-live="polite">Loading the cells' views…</p>
+          <p class="verdict" id="lens-cell" style="color:var(--stage-muted);font-size:.92rem"></p>
+        </div>
+      </div>
+    </div>
+    <p class="status"></p>
+    <p class="note">What is real here: where each of the 275 LC10a cells looks comes from the wiring, the picture is put together from the rig's own letter bitmaps, and the contrast rule is the rig's. Checked against the Python rig on 322 texts: every picture the same pixel for pixel, the mean input within 0.03 Hz. What is not here: the brain. The 165,122-neuron run takes a GitHub runner about 12 seconds per decision and is not done on this page.</p>
+    <p class="note">Why the contrast number matters: of the 34 measured pairs that repeat, 30 go to the picture with more contrast. So this number is a good guess, not an answer. A real answer needs the "Add a question" workflow: 20 runs of the simulation on GitHub Actions.</p>
+  </section>
+
+  <!-- 3. Pocket card -->
+  <section data-view="card" hidden>
+    <div class="lede">
+      <p class="eyebrow">Draft 3 · small enough for any page</p>
+      <h1>Guess before the fly</h1>
+      <p>One question, two pictures, your guess. Then the recorded steering spikes pull the fly one way or the other.</p>
+    </div>
+    <div class="card-layout">
+      <div class="pocket" id="pocket">
+        <div class="meta"><span id="card-date"></span><span id="card-pos"></span></div>
+        <h2 id="card-q"></h2>
+        <div class="tiles">
+          <button class="tile a" id="card-a"><span class="bitmap"><img alt="" id="card-img-a"></span><span class="lab" id="card-lab-a"></span><span class="tag" id="card-tag-a"></span></button>
+          <button class="tile b" id="card-b"><span class="bitmap"><img alt="" id="card-img-b"></span><span class="lab" id="card-lab-b"></span><span class="tag" id="card-tag-b"></span></button>
+        </div>
+        <div class="tug">
+          <div class="nums"><span class="a-ink" id="card-na">0</span><span class="b-ink" id="card-nb">0</span></div>
+          <div class="track">
+            <div class="fill a" id="card-fa"></div><div class="fill b" id="card-fb"></div><div class="mid"></div>
+            <svg class="bug" id="card-bug" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#0b0b0d" stroke="#ffb000" stroke-width="2"/><g fill="#ffb000"><circle cx="14" cy="20" r="3.4"/><circle cx="26" cy="20" r="3.4"/><circle cx="38" cy="20" r="3.4"/><circle cx="50" cy="20" r="3.4"/><circle cx="20" cy="32" r="3.4"/><circle cx="32" cy="32" r="3.4"/><circle cx="44" cy="32" r="3.4"/><circle cx="26" cy="44" r="3.4"/><circle cx="50" cy="44" r="3.4"/></g></svg>
+          </div>
+          <div class="cap"><span id="card-cap-a"></span><span>steering spikes</span><span id="card-cap-b"></span></div>
+        </div>
+        <div class="result" id="card-result" aria-live="polite"></div>
+        <div class="row"><span class="tally" id="card-tally"></span><button class="btn" id="card-next">Next question</button></div>
+      </div>
+      <div class="aside">
+        <h3>What the card is</h3>
+        <ul>
+          <li>A recorded run of the simulation, not a random number: the counts are the real steering spikes of that day, in the order they were fired.</li>
+          <li>Two trials are played, with the pictures swapped between the eyes, exactly as in the daily run.</li>
+          <li>It says each time whether the picture with more contrast won. Usually it does: the fly cannot read.</li>
+          <li>No libraries and no requests to other servers. It can sit in a sidebar, at the end of an article or on a project page.</li>
+        </ul>
+        <p class="note">Dro is a simulation of a wiring diagram. It is not alive and gives no advice.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+__JS__
+</script>
