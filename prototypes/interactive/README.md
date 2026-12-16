@@ -1,6 +1,8 @@
 # Dro · an interactive day with a simulated fly
 
-Open [index.html](index.html) directly in a modern browser. All artwork, inputs and traces are embedded. The page starts in Russian. Use the language switch or append `?lang=en` for English. The lettering on each stimulus stays exactly as shown in the original experiment. External links to source files, past editions and Telegram only open on request.
+Try the [published demo](https://demonazgh.github.io/Dro/interactive/) or open [index.html](index.html) directly in a modern browser for offline use. The page starts in Russian. Use the language switch or append `?lang=en` for English. The lettering on each stimulus stays exactly as shown in the original experiment. External links to source files, past editions and Telegram only open on request.
+
+The Pages build (`python -m dro.site`) writes the demo to `interactive/` with the same code and tables as the offline file. Its separate script is downloaded only on the demo page. After editing the source or tables, rebuild the standalone file and include it in the change.
 
 ## A walkthrough
 

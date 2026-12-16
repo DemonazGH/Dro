@@ -8,7 +8,7 @@
 <style>
 __CSS__
 </style>
-</head>
+__META__</head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
@@ -22,7 +22,7 @@ __CSS__
   <symbol id="jobs" viewBox="0 0 24 24"><circle cx="6" cy="5" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 8v5q0 5 5 5h4M10 5h10M17 2l3 3-3 3"/></symbol>
 </svg>
 <header class="wrap mast">
-  <a class="brand" href="#card"><img src="__LOGO__" width="36" height="36" alt="">Dro</a>
+  <a class="brand" href="__HOME__"><img src="__LOGO__" width="36" height="36" alt="">Dro</a>
   <nav>
     <a href="#card" data-en="The challenge">Угадай выбор</a>
     <a href="#eyes" data-en="Fly’s eyes">Глазами мухи</a>
@@ -52,7 +52,7 @@ __CSS__
         <path d="m187 99-15-2 7-12" class="a"/><path d="m713 99 15-2-7-12" class="b"/>
       </svg>
       <button class="pick a" id="card-a">
-        <span class="key" aria-hidden="true">A</span><img id="pic-a" width="96" height="96" alt="">
+        <span class="key" aria-hidden="true">A</span><img id="pic-a"__A_SRC__ width="96" height="96" alt="">
         <span class="choose" id="tag-a"></span>
       </button>
       <div class="specimen" aria-hidden="true">
@@ -65,7 +65,7 @@ __CSS__
         <img class="fly" id="fly" src="__FLY__" width="480" height="480" alt="">
       </div>
       <button class="pick b" id="card-b">
-        <span class="key" aria-hidden="true">B</span><img id="pic-b" width="96" height="96" alt="">
+        <span class="key" aria-hidden="true">B</span><img id="pic-b"__B_SRC__ width="96" height="96" alt="">
         <span class="choose" id="tag-b"></span>
       </button>
     </div>
@@ -92,13 +92,13 @@ __CSS__
       <div id="replay-status" role="status"></div>
       <div id="replay-stage">
         <canvas id="replay-canvas" aria-hidden="true"></canvas>
-        <img alt="" id="replay-fly" width="480" height="480">
+        <img alt="" id="replay-fly"__REPLAY_SRC__ width="480" height="480">
       </div>
       <div id="replay-final" hidden>
         <div><h3 id="decision"></h3><p id="contrast"></p></div>
         <table id="sums"></table>
       </div>
-      <div class="references"><a id="log" target="_blank" rel="noopener" data-en="Run log ↗">Журнал запуска ↗</a><a href="#eyes" data-en="Compare the inputs ↓">Сравнить входные сигналы ↓</a></div>
+      <div class="references"><a id="log"__LOG_HREF__ target="_blank" rel="noopener" data-en="Run log ↗">Журнал запуска ↗</a><a href="#eyes" data-en="Compare the inputs ↓">Сравнить входные сигналы ↓</a></div>
       <details class="notes">
         <summary data-en="What do the dots and lines mean?">Что означают точки и линии?</summary>
         <p data-en="Each dot represents one LC10a cell. Its brightness reflects local contrast. The shimmer illustrates the input rate. The curves show spikes in the rest of each half of the brain, grouped into 20 ms intervals. Each tick marks a DNa02 steering spike. The fly’s angle illustrates the difference in counts.">Точка — клетка LC10a. Яркость зависит от контраста на её участке картинки. Мерцание иллюстрирует частоту входного сигнала. Кривые показывают импульсы в остальных нейронах каждой стороны за интервалы по 20 мс. Засечка — импульс нейрона поворота DNa02. Наклон мухи иллюстрирует разницу в счёте.</p>
@@ -161,7 +161,7 @@ __CSS__
       <div id="job-art" aria-hidden="true"></div>
       <div>
         <div id="job-copy" role="status"></div>
-        <div class="references"><a id="job-link" target="_blank" rel="noopener"></a><button id="job-next" class="quiet"></button></div>
+        <div class="references"><a id="job-link"__JOB_HREF__ target="_blank" rel="noopener"></a><button id="job-next" class="quiet"></button></div>
       </div>
     </div>
   </div>
@@ -171,8 +171,6 @@ __CSS__
   <span>Dro · <a href="https://github.com/DemonazGH/Dro" target="_blank" rel="noopener">GitHub</a> · <a href="https://t.me/dro_flycorp" target="_blank" rel="noopener">Telegram</a></span>
   <a href="https://github.com/DemonazGH/Dro#data-credits-and-licences" target="_blank" rel="noopener">MaleCNS v1.0 · CC BY 4.0 ↗</a>
 </footer>
-<script>
-__JS__
-</script>
+__SCRIPT__
 </body>
 </html>

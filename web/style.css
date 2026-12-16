@@ -230,6 +230,8 @@ img {
 
 @media (max-width: 24rem) {
   .site-nav {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
     font-size: 0.82rem;
     gap: 0 0.5rem;
   }
