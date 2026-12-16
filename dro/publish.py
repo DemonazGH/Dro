@@ -13,8 +13,8 @@ Telegram: ``TELEGRAM_BOT_TOKEN`` (from @BotFather) and ``TELEGRAM_CHAT_ID``
 (a channel name such as ``@flycorp``, or a numeric chat id). The bot must be
 an administrator of the channel.
 
-Only the post, its footer and the verified link are sent. Editor notes
-remain in the repository. The workflow adds --once to guard against replays.
+Each post keeps its footer and verified link, with a button for the demo.
+Editor notes remain in the repository. The workflow adds --once to guard against replays.
 """
 
 from __future__ import annotations
@@ -28,6 +28,7 @@ from pathlib import Path
 from .daily import scheduled_day
 from .delivery import Receipt, permalink, wait_for_page
 from .logs import log_order, split_post
+from .pages import ADDRESS
 from .telegram import (  # noqa: F401 (multipart is re-exported)
     CAPTION_LIMIT,
     TelegramError,
@@ -41,14 +42,16 @@ def send_telegram(
     text: str, photo: Path | None, token: str, chat: str, opener=urllib.request.urlopen
 ) -> list[str]:
     """Send the post to a Telegram chat. Returns the API methods that were called."""
+    demo = {"inline_keyboard": [[{"text": "Try the interactive demo", "url": f"{ADDRESS}interactive/?lang=en"}]]}
     called = []
     if photo is not None:
         fits = len(text) <= CAPTION_LIMIT
-        send_photo(token, chat, photo.name, photo.read_bytes(), text if fits else None, opener)
+        send_photo(token, chat, photo.name, photo.read_bytes(), text if fits else None, opener,
+                   reply_markup=demo if fits else None)
         called.append("sendPhoto")
         if fits:
             return called
-    send_message(token, chat, text, opener)
+    send_message(token, chat, text, opener, reply_markup=demo)
     called.append("sendMessage")
     return called
 
