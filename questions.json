@@ -244,6 +244,13 @@
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: the cat won 20 of 20 runs, 135.6 steering spikes against 63.0 on average. the cat is also the picture with more contrast (51.9 Hz of input against 48.1 Hz)."
   },
   {
+    "category": "spotlight/art",
+    "question": "A gallery wants your portrait. Show your best side or your worst habit?",
+    "a": "best side",
+    "b": "worst habit",
+    "repeatability": "Measured on 2026-12-19 with python -m dro.repeat: best side won 20 of 20 runs, 47.5 steering spikes against 18.9 on average. best side led by at least 5 spikes in 20 of 20 runs. worst habit is the picture with more contrast (75.9 Hz of input against 74.2 Hz)."
+  },
+  {
     "question": "Stable or latest?",
     "a": "stable",
     "b": "latest",
@@ -464,5 +471,33 @@
     "a": "step forward now",
     "b": "wait for courage",
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: step forward now won 20 of 20 runs, 58.4 steering spikes against 1.8 on average. step forward now is also the picture with more contrast (60.3 Hz of input against 46.5 Hz)."
+  },
+  {
+    "category": "habits",
+    "question": "You notice a crooked frame in a cafe. Straighten it or switch seats?",
+    "a": "straighten it",
+    "b": "switch seats",
+    "repeatability": "Measured on 2026-12-19 with python -m dro.repeat: switch seats won 20 of 20 runs, 25.2 steering spikes against 0.1 on average. switch seats led by at least 5 spikes in 20 of 20 runs. switch seats is also the picture with more contrast (70.4 Hz of input against 32.2 Hz)."
+  },
+  {
+    "category": "values",
+    "question": "Your team wins a prize. Shared trophy or individual medals?",
+    "a": "shared trophy",
+    "b": "individual medals",
+    "repeatability": "Measured on 2026-12-19 with python -m dro.repeat: shared trophy won 20 of 20 runs, 15.6 steering spikes against 0.8 on average. shared trophy led by at least 5 spikes in 20 of 20 runs. shared trophy is also the picture with more contrast (64.8 Hz of input against 40.4 Hz)."
+  },
+  {
+    "category": "play",
+    "question": "You're one point behind. Play it safe or try a trick shot?",
+    "a": "play it safe",
+    "b": "trick shot",
+    "repeatability": "Measured on 2026-12-19 with python -m dro.repeat: play it safe won 20 of 20 runs, 67.5 steering spikes against 49.8 on average. play it safe led by at least 5 spikes in 20 of 20 runs. trick shot is the picture with more contrast (76.1 Hz of input against 67.8 Hz)."
+  },
+  {
+    "category": "work_style",
+    "question": "It's your turn to lead the office singalong. Pick a solo or recruit a choir?",
+    "a": "pick a solo",
+    "b": "recruit a choir",
+    "repeatability": "Measured on 2026-12-19 with python -m dro.repeat: pick a solo won 20 of 20 runs, 51.3 steering spikes against 7.0 on average. pick a solo led by at least 5 spikes in 20 of 20 runs. pick a solo is also the picture with more contrast (68.7 Hz of input against 58.8 Hz)."
   }
 ]
