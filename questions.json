@@ -290,6 +290,13 @@
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: enjoy it won 19 of 20 runs, 51.4 steering spikes against 39.8 on average. enjoy it is also the picture with more contrast (58.5 Hz of input against 51.8 Hz)."
   },
   {
+    "category": "spotlight/art",
+    "question": "An artist offers to paint your mood. Watercolor or neon signs?",
+    "a": "watercolor",
+    "b": "neon signs",
+    "repeatability": "Measured on 2026-12-26 with python -m dro.repeat: neon signs won 20 of 20 runs, 116.1 steering spikes against 0.0 on average. neon signs led by at least 5 spikes in 20 of 20 runs. neon signs is also the picture with more contrast (79.1 Hz of input against 22.6 Hz)."
+  },
+  {
     "category": "instinct",
     "question": "Someone mistakes you for the boss. Correct them or ask for a bigger banana?",
     "a": "correct them",
@@ -499,5 +506,54 @@
     "a": "pick a solo",
     "b": "recruit a choir",
     "repeatability": "Measured on 2026-12-19 with python -m dro.repeat: pick a solo won 20 of 20 runs, 51.3 steering spikes against 7.0 on average. pick a solo led by at least 5 spikes in 20 of 20 runs. pick a solo is also the picture with more contrast (68.7 Hz of input against 58.8 Hz)."
+  },
+  {
+    "category": "friendship",
+    "question": "A friend returns your book a year late. Tease them or lend another?",
+    "a": "tease them",
+    "b": "lend another",
+    "repeatability": "Measured on 2026-12-26 with python -m dro.repeat: tease them won 18 of 20 runs, 31.0 steering spikes against 21.6 on average. tease them led by at least 5 spikes in 16 of 20 runs. tease them is also the picture with more contrast (70.1 Hz of input against 43.0 Hz)."
+  },
+  {
+    "category": "habits",
+    "question": "Your phone battery hits ten percent. Find a charger or take a break?",
+    "a": "find a charger",
+    "b": "take a break",
+    "repeatability": "Measured on 2026-12-26 with python -m dro.repeat: find a charger won 19 of 20 runs, 33.4 steering spikes against 20.2 on average. find a charger led by at least 5 spikes in 19 of 20 runs. take a break is the picture with more contrast (71.2 Hz of input against 45.5 Hz)."
+  },
+  {
+    "category": "courage",
+    "question": "You're the only one in costume. Own it or borrow a coat?",
+    "a": "own it",
+    "b": "borrow a coat",
+    "repeatability": "Measured on 2026-12-26 with python -m dro.repeat: own it won 20 of 20 runs, 29.6 steering spikes against 2.8 on average. own it led by at least 5 spikes in 20 of 20 runs. borrow a coat is the picture with more contrast (61.0 Hz of input against 54.8 Hz)."
+  },
+  {
+    "category": "values",
+    "question": "A tradition stops being fun. Reinvent it or let it go?",
+    "a": "reinvent it",
+    "b": "let it go",
+    "repeatability": "Measured on 2026-12-26 with python -m dro.repeat: let it go won 20 of 20 runs, 89.9 steering spikes against 0.0 on average. let it go led by at least 5 spikes in 20 of 20 runs. let it go is also the picture with more contrast (60.4 Hz of input against 38.1 Hz)."
+  },
+  {
+    "category": "travel",
+    "question": "A new town has two museums. Are you heading for the clocks or the costumes?",
+    "a": "clocks",
+    "b": "costumes",
+    "repeatability": "Measured on 2026-12-26 with python -m dro.repeat: clocks won 20 of 20 runs, 51.4 steering spikes against 0.0 on average. clocks led by at least 5 spikes in 20 of 20 runs. clocks is also the picture with more contrast (42.9 Hz of input against 19.6 Hz)."
+  },
+  {
+    "category": "creativity",
+    "question": "Your cake collapsed but tastes amazing. Call it pudding or try again?",
+    "a": "call it pudding",
+    "b": "try again",
+    "repeatability": "Measured on 2026-12-26 with python -m dro.repeat: try again won 20 of 20 runs, 119.7 steering spikes against 2.2 on average. try again led by at least 5 spikes in 20 of 20 runs. try again is also the picture with more contrast (55.8 Hz of input against 39.5 Hz)."
+  },
+  {
+    "category": "play",
+    "question": "The last puzzle piece is missing. Draw one or search the sofa?",
+    "a": "draw one",
+    "b": "search the sofa",
+    "repeatability": "Measured on 2026-12-26 with python -m dro.repeat: draw one won 17 of 20 runs, 62.8 steering spikes against 56.4 on average. draw one led by at least 5 spikes in 12 of 20 runs. draw one is also the picture with more contrast (72.0 Hz of input against 51.2 Hz)."
   }
 ]
