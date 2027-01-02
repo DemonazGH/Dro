@@ -336,6 +336,13 @@
     "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: go first won 20 of 20 runs, 220.8 steering spikes against 5.8 on average. go first is also the picture with more contrast (56.0 Hz of input against 44.0 Hz)."
   },
   {
+    "category": "spotlight/art",
+    "question": "Your accidental ink blot wins a prize. Admit it or nod wisely?",
+    "a": "admit it",
+    "b": "nod wisely",
+    "repeatability": "Measured on 2027-01-02 with python -m dro.repeat: nod wisely won 20 of 20 runs, 104.3 steering spikes against 52.1 on average. nod wisely led by at least 5 spikes in 20 of 20 runs. admit it is the picture with more contrast (58.3 Hz of input against 56.9 Hz)."
+  },
+  {
     "category": "values",
     "question": "An unexpected gift arrives. What matters more, the thought or the timing?",
     "a": "the thought",
@@ -555,5 +562,40 @@
     "a": "draw one",
     "b": "search the sofa",
     "repeatability": "Measured on 2026-12-26 with python -m dro.repeat: draw one won 17 of 20 runs, 62.8 steering spikes against 56.4 on average. draw one led by at least 5 spikes in 12 of 20 runs. draw one is also the picture with more contrast (72.0 Hz of input against 51.2 Hz)."
+  },
+  {
+    "category": "rituals",
+    "question": "You wake up before your alarm. Enjoy the quiet or steal ten minutes?",
+    "a": "enjoy the quiet",
+    "b": "steal ten minutes",
+    "repeatability": "Measured on 2027-01-02 with python -m dro.repeat: enjoy the quiet won 20 of 20 runs, 81.5 steering spikes against 10.2 on average. enjoy the quiet led by at least 5 spikes in 20 of 20 runs. steal ten minutes is the picture with more contrast (56.5 Hz of input against 52.0 Hz)."
+  },
+  {
+    "category": "flycorp",
+    "question": "You get the keys to FlyCorp. First order of business, shorter meetings or longer lunches?",
+    "a": "shorter meetings",
+    "b": "longer lunches",
+    "repeatability": "Measured on 2027-01-02 with python -m dro.repeat: longer lunches won 20 of 20 runs, 18.4 steering spikes against 8.0 on average. longer lunches led by at least 5 spikes in 20 of 20 runs. longer lunches is also the picture with more contrast (47.4 Hz of input against 39.0 Hz)."
+  },
+  {
+    "category": "tiny_world",
+    "question": "A fly lands at the opera. Hum along or join the cast?",
+    "a": "hum along",
+    "b": "join the cast",
+    "repeatability": "Measured on 2027-01-02 with python -m dro.repeat: hum along won 20 of 20 runs, 150.3 steering spikes against 37.6 on average. hum along led by at least 5 spikes in 20 of 20 runs. hum along is also the picture with more contrast (68.5 Hz of input against 44.0 Hz)."
+  },
+  {
+    "category": "work_style",
+    "question": "A blank notebook lands on your desk. Start with a list or a doodle?",
+    "a": "a list",
+    "b": "a doodle",
+    "repeatability": "Measured on 2027-01-02 with python -m dro.repeat: a list won 20 of 20 runs, 14.4 steering spikes against 0.0 on average. a list led by at least 5 spikes in 20 of 20 runs. a list is also the picture with more contrast (45.2 Hz of input against 33.3 Hz)."
+  },
+  {
+    "category": "friendship",
+    "question": "You teach a friend a new game. Explain first or play a round?",
+    "a": "explain first",
+    "b": "play a round",
+    "repeatability": "Measured on 2027-01-02 with python -m dro.repeat: play a round won 18 of 20 runs, 33.5 steering spikes against 23.9 on average. play a round led by at least 5 spikes in 17 of 20 runs. play a round is also the picture with more contrast (73.5 Hz of input against 51.0 Hz)."
   }
 ]
