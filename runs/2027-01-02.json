@@ -1,0 +1,106 @@
+{
+  "date": "2027-01-02",
+  "question": "Nobody is dancing yet. Go first or recruit a friend?",
+  "options": {
+    "a": "go first",
+    "b": "recruit a friend"
+  },
+  "picture_sha256": {
+    "a": "0fbc24e26c43ecf69630c8dffe5456663948e222b660b784f47cbc4d059d8913",
+    "b": "7c08abf8b16e639d543b4f09d2503e68fe51cb275b90c21cdeddb4721f333de5"
+  },
+  "choice": "a",
+  "choice_label": "go first",
+  "steering_spikes_toward": {
+    "a": 226,
+    "b": 4
+  },
+  "input_rate_hz": {
+    "a": 56.0,
+    "b": 44.0
+  },
+  "choice_by_input_alone": "a",
+  "mood": {
+    "reward_rate_hz": 0.0,
+    "punish_rate_hz": 0.0
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "left_eye": "a",
+      "right_eye": "b",
+      "input_rate_hz_left": 57.7,
+      "input_rate_hz_right": 45.1,
+      "steering_spikes_left": 103,
+      "steering_spikes_right": 4,
+      "neurons_active": 487,
+      "spikes": 25408
+    },
+    {
+      "trial": 2,
+      "left_eye": "b",
+      "right_eye": "a",
+      "input_rate_hz_left": 42.9,
+      "input_rate_hz_right": 54.4,
+      "steering_spikes_left": 0,
+      "steering_spikes_right": 123,
+      "neurons_active": 491,
+      "spikes": 24829
+    }
+  ],
+  "total_spikes": 50237,
+  "seed": 3838590140,
+  "duration_ms_per_trial": 1000.0,
+  "max_input_rate_hz": 150.0,
+  "steering_types": [
+    "DNa02"
+  ],
+  "input": {
+    "cell_type": "LC10a",
+    "cells_left": 135,
+    "cells_right": 140,
+    "rule": "rate = max rate x local contrast, where local contrast is the standard deviation of picture brightness over the eye columns that feed the cell, weighted by synapse count and divided by 0.5"
+  },
+  "model": {
+    "dt_ms": 0.1,
+    "v_rest_mv": -52.0,
+    "v_threshold_mv": -45.0,
+    "tau_membrane_ms": 20.0,
+    "tau_synapse_ms": 5.0,
+    "refractory_ms": 2.2,
+    "delay_ms": 1.8,
+    "w_synapse_mv": 0.1,
+    "input_weight": 250.0
+  },
+  "graph": {
+    "release": "male-cns-v1.0",
+    "neurons": 165122,
+    "connections": 10402660,
+    "min_synapses": 3,
+    "nt_sign": {
+      "acetylcholine": 1,
+      "gaba": -1,
+      "glutamate": -1,
+      "histamine": -1,
+      "dopamine": 0,
+      "serotonin": 0,
+      "octopamine": 0,
+      "unclear": 1
+    },
+    "source_sha256": {
+      "annotations": "2177e246113e4cfbf1e7772ec37c6da1955ff22e8063d0b1f833101f99a9a3b2",
+      "neurotransmitters": "95c9289220663abeb3409f3ad9e5a7f8a53f8093f5139d15502cd08da8879621",
+      "weights": "e35da783d1c686b2b58b3b87cd6a403ae43bfcfba8bff28e08ef752c1a56afc1"
+    }
+  },
+  "who_did_what": {
+    "fly": "where each input cell looks, how its firing spreads and competes between the two sides, which side the steering neuron fired on, and so the choice",
+    "rig": "the question, the options, drawing them as pictures, the early vision (turning picture contrast into firing of the input cells), the rule that reads a turn as a choice"
+  },
+  "attribution": "Connectome: MaleCNS v1.0, FlyEM Project Team at HHMI Janelia, Cambridge Connectomics Group and Google Research, CC BY 4.0 (Berg et al., Cell 2026). Neuron model: Shiu et al., Nature 2024.",
+  "dro_version": "0.1.0",
+  "runtime_s": 8.4,
+  "repeatability": "Measured on 2026-12-12 with python -m dro.repeat: go first won 20 of 20 runs, 220.8 steering spikes against 5.8 on average. go first is also the picture with more contrast (56.0 Hz of input against 44.0 Hz).",
+  "category": "courage",
+  "raster": "2027-01-02.png"
+}
